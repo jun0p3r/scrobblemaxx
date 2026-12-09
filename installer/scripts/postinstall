@@ -1,0 +1,7 @@
+#!/bin/bash
+# Open Scrobblemaxx for the logged-in user so the Setup Assistant appears right away.
+user="$(stat -f %Su /dev/console)"
+if [ -n "$user" ] && [ "$user" != "root" ] && [ "$user" != "loginwindow" ]; then
+    launchctl asuser "$(id -u "$user")" sudo -u "$user" open -a "$2/Scrobblemaxx.app" || true
+fi
+exit 0

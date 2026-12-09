@@ -14,20 +14,22 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    # macOS 26 runner ships Xcode 26, needed for the Liquid Glass APIs and Icon Composer icon.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 
-      - name: Build Apple Silicon and Intel apps
+      - name: Build Apple Silicon and Intel apps and installers
         run: |
           mkdir -p dist
           for arch in arm64 x86_64; do
-            ./build.sh "$arch"
+            ./package.sh "$arch"
             case "$arch" in
               arm64)  name="Scrobblemaxx-AppleSilicon" ;;
               x86_64) name="Scrobblemaxx-Intel" ;;
             esac
             ditto -c -k --keepParent build/Scrobblemaxx.app "dist/$name.zip"
+            cp "build/$name.pkg.zip" "dist/$name-Installer.zip"
           done
           ls -lh dist
 
@@ -43,4 +45,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip \
             --title "Scrobblemaxx $GITHUB_REF_NAME" \
-            --notes "Download **Scrobblemaxx-AppleSilicon.zip** for M-series Macs or **Scrobblemaxx-Intel.zip** for Intel Macs. See the README for first-launch steps."
+            --notes "Download **Scrobblemaxx-AppleSilicon-Installer.zip** for M-series Macs or **Scrobblemaxx-Intel-Installer.zip** for Intel Macs, unzip it, and open the installer. The plain \`.zip\` files contain just the app. The installer isn't notarized: if macOS blocks it, open System Settings → Privacy & Security and click **Open Anyway**. See the README for details."

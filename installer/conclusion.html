@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+:root { color-scheme: light dark; --accent: #941751; }
+@media (prefers-color-scheme: dark) { :root { --accent: #e0609a; } }
+body { font: 13px -apple-system, sans-serif; line-height: 1.45; margin: 0; background: transparent; }
+h1 { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+h1 span { color: var(--accent); }
+.lead { color: GrayText; margin: 0 0 16px; }
+ul { padding: 0; list-style: none; margin: 0 0 14px; }
+li { margin: 0 0 10px; padding-left: 26px; position: relative; }
+li::before { content: attr(data-icon); position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 700; }
+b { font-weight: 600; }
+.note { font-size: 12px; color: GrayText; }
+</style></head>
+<body>
+<h1><span>Scrobblemaxx</span> is installed</h1>
+<p class="lead">It's opening now — look for its icon in the menu bar.</p>
+<ul>
+  <li data-icon="1"><b>Follow the Setup Assistant</b> to connect ListenBrainz, Last.fm, or both.</li>
+  <li data-icon="2"><b>Click OK</b> when macOS asks to let Scrobblemaxx control Music. This gives exact playback time and artwork.</li>
+  <li data-icon="3"><b>Play something</b> in Music and watch it scrobble.</li>
+</ul>
+<p class="note">To open it again later, find Scrobblemaxx in your Applications folder.</p>
+</body></html>

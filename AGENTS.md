@@ -31,6 +31,10 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
   ./build.sh
   open build/Scrobblemaxx.app
   ```
+- **Branded installer `.pkg`** (unsigned; assets and generators in `installer/`):
+  ```bash
+  ./package.sh            # or: ./package.sh x86_64
+  ```
 - **Hackintosh / OCLP TCC helper**: `tools/grant-music-access.sh` is an opt-in macOS workaround for systems that never display Automation prompts. Do not run it automatically.
 
 ## Architecture & Source Map

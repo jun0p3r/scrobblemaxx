@@ -15,14 +15,22 @@ mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$APP/Contents/MacOS/Scrobblemaxx"
 cp Info.plist "$APP/Contents/Info.plist"
 
-# App icon: build an .icns from the 1024px source PNG.
-ICONSET="$(mktemp -d)/AppIcon.iconset"
-mkdir -p "$ICONSET" "$APP/Contents/Resources"
-for size in 16 32 128 256 512; do
-    sips -z $size $size Resources/AppIcon.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
-    sips -z $((size * 2)) $((size * 2)) Resources/AppIcon.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null
+# App icon + accent color: compile the Icon Composer icon and asset catalog (needs Xcode 26+).
+mkdir -p "$APP/Contents/Resources"
+PARTIAL_PLIST="$(mktemp -d)/assets.plist"
+xcrun actool "$PWD/Resources/MusicScrobbler.icon" "$PWD/Resources/Assets.xcassets" \
+    --compile "$PWD/$APP/Contents/Resources" \
+    --app-icon MusicScrobbler --accent-color AccentColor \
+    --platform macosx --target-device mac --minimum-deployment-target 13.0 \
+    --output-partial-info-plist "$PARTIAL_PLIST" >/dev/null
+for key in CFBundleIconFile CFBundleIconName NSAccentColorName; do
+    value="$(/usr/libexec/PlistBuddy -c "Print :$key" "$PARTIAL_PLIST")"
+    /usr/libexec/PlistBuddy -c "Delete :$key" "$APP/Contents/Info.plist" 2>/dev/null || true
+    /usr/libexec/PlistBuddy -c "Add :$key string $value" "$APP/Contents/Info.plist"
 done
-iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
+# Strip extended attributes (Finder/iCloud metadata) that codesign rejects.
+xattr -cr "$APP"
+
 # Ad-hoc signature with an identifier-based designated requirement, so macOS privacy
 # permissions (Automation, Keychain) survive rebuilds instead of being tied to one binary hash.
 codesign --force --sign - --identifier com.fr.LastfmScrobbler \

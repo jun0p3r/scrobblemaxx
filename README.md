@@ -19,6 +19,12 @@ A native **macOS & iOS** app that scrobbles your Apple Music listening to **List
 | --- | --- |
 | <img src="docs/screenshots/macos-menu.png" width="360" alt="Scrobblemaxx macOS menu-bar panel showing the now-playing track over blurred album art"> | <img src="docs/screenshots/ios-scan.png" width="240" alt="Scrobblemaxx iOS Scan tab showing All Caught Up after a library scan"> |
 
+## Installing (macOS)
+1. Download **Scrobblemaxx-AppleSilicon-Installer.zip** (M-series Macs) or **Scrobblemaxx-Intel-Installer.zip** (Intel Macs) from the [latest release](https://github.com/jun0p3r/scrobblemaxx/releases/latest).
+2. Unzip it and open **Scrobblemaxx-….pkg**.
+3. The installer isn't notarized by Apple, so macOS will block it the first time. Open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the Scrobblemaxx message.
+4. Follow the installer. Scrobblemaxx is installed to Applications and opens in the menu bar when it finishes.
+
 ## Building & Running
 
 ### Option 1: Open in Xcode (macOS + iOS)
@@ -30,6 +36,11 @@ Open `Scrobblemaxx.xcodeproj` in Xcode and choose either scheme:
 ```bash
 ./build.sh
 open build/Scrobblemaxx.app
+```
+
+To build the branded installer package instead (`build/Scrobblemaxx-AppleSilicon.pkg` or `-Intel.pkg`):
+```bash
+./package.sh            # or: ./package.sh x86_64
 ```
 
 ### Run Core Unit Tests
