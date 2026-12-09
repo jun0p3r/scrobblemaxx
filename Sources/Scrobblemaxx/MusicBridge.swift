@@ -2,6 +2,7 @@ import AppKit
 import CoreServices
 import Foundation
 import os
+import ScrobblemaxxCore
 
 let log = Logger(subsystem: "com.fr.LastfmScrobbler", category: "music")
 

@@ -1,25 +1,11 @@
 import CryptoKit
 import Foundation
 
-struct Track: Codable, Equatable {
-    var artist: String
-    var title: String
-    var album: String?
-    var albumArtist: String?
-    var duration: TimeInterval   // seconds
-    var persistentID: String?
-}
-
-struct Scrobble: Codable, Equatable {
-    var track: Track
-    var timestamp: Int           // unix time the track started playing
-}
-
-enum LastfmError: Error, LocalizedError {
+public enum LastfmError: Error, LocalizedError, Sendable {
     case api(code: Int, message: String)
     case badResponse
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .api(let code, let message): return "Last.fm error \(code): \(message)"
         case .badResponse: return "Unexpected response from Last.fm"
@@ -27,25 +13,44 @@ enum LastfmError: Error, LocalizedError {
     }
 
     /// Errors worth retrying later (service offline / temporarily unavailable / rate limit).
-    var isTransient: Bool {
+    public var isTransient: Bool {
         if case .api(let code, _) = self { return [8, 11, 16, 29].contains(code) }
         return true
     }
 
-    var isInvalidSession: Bool {
+    public var isInvalidSession: Bool {
         if case .api(let code, _) = self { return code == 9 }
+        return false
+    }
+
+    /// Last.fm error 33 indicates an endpoint that requires Last.fm Pro (Dec 2026 API policy).
+    public var isProRequired: Bool {
+        if case .api(let code, _) = self { return code == 33 }
         return false
     }
 }
 
-struct LastfmClient {
-    let apiKey: String
-    let apiSecret: String
+public struct LastfmClient: Sendable {
+    public let apiKey: String
+    public let apiSecret: String
 
-    private static let endpoint = URL(string: "https://ws.audioscrobbler.com/2.0/")!
+    private static let endpointString = "https://ws.audioscrobbler.com/2.0/"
+    public static let apiAccountURL = URL(string: "https://www.last.fm/api/account/create")
+
+    private static var endpoint: URL {
+        guard let url = URL(string: endpointString) else {
+            preconditionFailure("Invalid Last.fm endpoint URL")
+        }
+        return url
+    }
+
+    public init(apiKey: String, apiSecret: String) {
+        self.apiKey = apiKey
+        self.apiSecret = apiSecret
+    }
 
     /// api_sig = md5(concatenated sorted "keyvalue" pairs + secret). `format` and `callback` are excluded.
-    static func signature(for params: [String: String], secret: String) -> String {
+    public static func signature(for params: [String: String], secret: String) -> String {
         let base = params
             .filter { $0.key != "format" && $0.key != "callback" }
             .sorted { $0.key < $1.key }
@@ -62,15 +67,11 @@ struct LastfmClient {
         all["api_sig"] = Self.signature(for: all, secret: apiSecret)
         all["format"] = "json"
 
-        var comps = URLComponents()
-        comps.queryItems = all.map { URLQueryItem(name: $0.key, value: $0.value) }
-
         var request: URLRequest
         if post {
             request = URLRequest(url: Self.endpoint)
             request.httpMethod = "POST"
             request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
-            // URLComponents leaves '+' and '&' semantics ambiguous for form bodies; encode strictly.
             var allowed = CharacterSet.alphanumerics
             allowed.insert(charactersIn: "-._~")
             let body = all.map { k, v in
@@ -78,11 +79,14 @@ struct LastfmClient {
             }.joined(separator: "&")
             request.httpBody = Data(body.utf8)
         } else {
-            var getComps = URLComponents(url: Self.endpoint, resolvingAgainstBaseURL: false)!
-            getComps.queryItems = comps.queryItems
-            request = URLRequest(url: getComps.url!)
+            guard var getComps = URLComponents(url: Self.endpoint, resolvingAgainstBaseURL: false) else {
+                throw LastfmError.badResponse
+            }
+            getComps.queryItems = all.map { URLQueryItem(name: $0.key, value: $0.value) }
+            guard let url = getComps.url else { throw LastfmError.badResponse }
+            request = URLRequest(url: url)
         }
-        request.setValue("Scrobblemaxx/1.0 (macOS menu bar)", forHTTPHeaderField: "User-Agent")
+        request.setValue("Scrobblemaxx/1.0 (Apple)", forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 20
 
         let (data, _) = try await URLSession.shared.data(for: request)
@@ -95,19 +99,24 @@ struct LastfmClient {
         return json
     }
 
-    // MARK: Auth (desktop flow)
+    // MARK: Auth (desktop / browser token flow)
 
-    func getToken() async throws -> String {
+    public func getToken() async throws -> String {
         let json = try await call("auth.getToken", [:], post: false)
         guard let token = json["token"] as? String else { throw LastfmError.badResponse }
         return token
     }
 
-    func authURL(token: String) -> URL {
-        URL(string: "https://www.last.fm/api/auth/?api_key=\(apiKey)&token=\(token)")!
+    public func authURL(token: String) -> URL? {
+        var comps = URLComponents(string: "https://www.last.fm/api/auth/")
+        comps?.queryItems = [
+            URLQueryItem(name: "api_key", value: apiKey),
+            URLQueryItem(name: "token", value: token),
+        ]
+        return comps?.url
     }
 
-    func getSession(token: String) async throws -> (key: String, name: String) {
+    public func getSession(token: String) async throws -> (key: String, name: String) {
         let json = try await call("auth.getSession", ["token": token], post: false)
         guard let session = json["session"] as? [String: Any],
               let key = session["key"] as? String,
@@ -118,7 +127,7 @@ struct LastfmClient {
 
     // MARK: Scrobbling
 
-    func updateNowPlaying(_ track: Track, sessionKey: String) async throws {
+    public func updateNowPlaying(_ track: Track, sessionKey: String) async throws {
         var params = ["artist": track.artist, "track": track.title]
         if let album = track.album, !album.isEmpty { params["album"] = album }
         if let aa = track.albumArtist, !aa.isEmpty { params["albumArtist"] = aa }
@@ -129,7 +138,7 @@ struct LastfmClient {
     /// Scrobbles up to 50 tracks in one request. Returns, per item, whether Last.fm accepted it
     /// (it silently ignores e.g. timestamps older than 14 days).
     @discardableResult
-    func scrobble(_ items: [Scrobble], sessionKey: String) async throws -> [Bool] {
+    public func scrobble(_ items: [Scrobble], sessionKey: String) async throws -> [Bool] {
         let items = Array(items.prefix(50))
         var params: [String: String] = [:]
         for (i, item) in items.enumerated() {
@@ -156,7 +165,7 @@ struct LastfmClient {
 
     // MARK: Metadata
 
-    func userImageURL(user: String) async throws -> URL? {
+    public func userImageURL(user: String) async throws -> URL? {
         let json = try await call("user.getInfo", ["user": user], post: false)
         guard let images = (json["user"] as? [String: Any])?["image"] as? [[String: Any]] else { return nil }
         let preferred = images.first { $0["size"] as? String == "large" } ?? images.last
@@ -164,7 +173,7 @@ struct LastfmClient {
         return URL(string: s)
     }
 
-    func albumImageURL(artist: String, album: String) async throws -> URL? {
+    public func albumImageURL(artist: String, album: String) async throws -> URL? {
         let json = try await call("album.getInfo", ["artist": artist, "album": album, "autocorrect": "1"], post: false)
         guard let images = (json["album"] as? [String: Any])?["image"] as? [[String: Any]] else { return nil }
         let preferred = images.first { $0["size"] as? String == "mega" }

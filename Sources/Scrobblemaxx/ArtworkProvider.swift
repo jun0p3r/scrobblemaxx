@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import ScrobblemaxxCore
 
 /// Finds album art (Music.app → Last.fm → iTunes Search) and caches it in memory and on disk.
 @MainActor
@@ -9,6 +10,11 @@ final class ArtworkProvider {
 
     private var memory: [String: NSImage] = [:]
     private var misses: Set<String> = []
+    private var lastfmAlbumArtUnavailable = false
+
+    func resetLastfmAvailability() {
+        lastfmAlbumArtUnavailable = false
+    }
     private let dir: URL = {
         let d = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("LastfmScrobbler/Artwork", isDirectory: true)
@@ -45,10 +51,17 @@ final class ArtworkProvider {
         if let musicData, let img = store(musicData, key: key) { return img }
         if misses.contains(key) { return nil }
 
-        if let client, let album = track.album, !album.isEmpty,
-           let url = try? await client.albumImageURL(artist: track.albumArtist ?? track.artist, album: album),
-           let data = try? await download(url), let img = store(data, key: key) {
-            return img
+        if !lastfmAlbumArtUnavailable, let client, let album = track.album, !album.isEmpty {
+            do {
+                if let url = try await client.albumImageURL(artist: track.albumArtist ?? track.artist, album: album),
+                   let data = try? await download(url), let img = store(data, key: key) {
+                    return img
+                }
+            } catch let error as LastfmError where error.isProRequired {
+                lastfmAlbumArtUnavailable = true
+            } catch {
+                // Fall through to iTunes Search.
+            }
         }
         if let url = await iTunesArtworkURL(for: track),
            let data = try? await download(url), let img = store(data, key: key) {
