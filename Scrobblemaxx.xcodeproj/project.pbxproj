@@ -10,6 +10,8 @@
 		AA000000000000000000002B /* ScrobblemaxxCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000029 /* ScrobblemaxxCore */; };
 		AA000000000000000000002C /* ScrobblemaxxCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA000000000000000000002A /* ScrobblemaxxCore */; };
 		AA0000000000000000000033 /* Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000032 /* Resources/Assets.xcassets */; };
+		AA0000000000000000000091 /* Resources/MusicScrobbler.icon in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000090 /* Resources/MusicScrobbler.icon */; };
+		AA0000000000000000000092 /* Resources/MusicScrobbler.icon in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000090 /* Resources/MusicScrobbler.icon */; };
 		AA0000000000000000000034 /* Resources/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000032 /* Resources/Assets.xcassets */; };
 		AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000064 /* AccountsSettingsView.swift */; };
 		AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000066 /* EditScrobbleSheet.swift */; };
@@ -34,6 +36,7 @@
 		AA000000000000000000000A /* Scrobblemaxx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scrobblemaxx.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA000000000000000000000B /* Scrobblemaxx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scrobblemaxx.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000032 /* Resources/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
+		AA0000000000000000000090 /* Resources/MusicScrobbler.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = Resources/MusicScrobbler.icon; sourceTree = "<group>"; };
 		AA0000000000000000000035 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000000036 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000000064 /* AccountsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsSettingsView.swift; sourceTree = "<group>"; };
@@ -133,6 +136,7 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000000032 /* Resources/Assets.xcassets */,
+				AA0000000000000000000090 /* Resources/MusicScrobbler.icon */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -218,6 +222,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000033 /* Resources/Assets.xcassets in Resources */,
+				AA0000000000000000000091 /* Resources/MusicScrobbler.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -226,6 +231,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000000034 /* Resources/Assets.xcassets in Resources */,
+				AA0000000000000000000092 /* Resources/MusicScrobbler.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -270,7 +276,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = MusicScrobbler;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
@@ -316,7 +323,8 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = MusicScrobbler;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
@@ -357,7 +365,8 @@
 		AA0000000000000000000022 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = MusicScrobbler;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -382,7 +391,8 @@
 		AA0000000000000000000023 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = MusicScrobbler;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -407,7 +417,8 @@
 		AA0000000000000000000025 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = MusicScrobbler;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -432,7 +443,8 @@
 		AA0000000000000000000026 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = MusicScrobbler;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;

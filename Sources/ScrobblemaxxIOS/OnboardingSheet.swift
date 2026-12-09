@@ -83,16 +83,12 @@ struct OnboardingSheet: View {
         switch step {
         case .welcome:
             VStack(spacing: 22) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(LinearGradient(colors: [Color.accentColor, Color.accentColor.opacity(0.7)],
-                                             startPoint: .topLeading, endPoint: .bottomTrailing))
-                    Image(systemName: "music.note")
-                        .font(.system(size: 36, weight: .semibold))
-                        .foregroundStyle(.white)
-                }
-                .frame(width: 76, height: 76)
-                .padding(.top, 8)
+                Image("SetupLogo")
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 76, height: 76)
+                    .accessibilityHidden(true)
+                    .padding(.top, 8)
 
                 VStack(spacing: 6) {
                     Text("Welcome to Scrobblemaxx")

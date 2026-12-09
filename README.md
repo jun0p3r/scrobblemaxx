@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Scrobblemaxx app icon: a music note beside sync arrows on a magenta background">
+</p>
+
 # Scrobblemaxx
 
 A native **macOS & iOS** app that scrobbles your Apple Music listening to **ListenBrainz** (including self-hosted servers like Maloja or Koito) and/or **Last.fm**.
