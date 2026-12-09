@@ -1,13 +1,13 @@
 import Foundation
 
-enum ListenBrainzError: Error, LocalizedError {
+public enum ListenBrainzError: Error, LocalizedError, Sendable {
     case invalidURL
     case invalidToken(message: String?)
     case rateLimited(retryAfter: TimeInterval?)
     case http(status: Int, message: String)
     case badResponse
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .invalidURL:
             return "Invalid ListenBrainz server URL"
@@ -28,7 +28,7 @@ enum ListenBrainzError: Error, LocalizedError {
     }
 
     /// Errors worth retrying later (rate limit, server offline, temporary errors).
-    var isTransient: Bool {
+    public var isTransient: Bool {
         switch self {
         case .rateLimited, .badResponse:
             return true
@@ -39,30 +39,35 @@ enum ListenBrainzError: Error, LocalizedError {
         }
     }
 
-    var isInvalidToken: Bool {
+    public var isInvalidToken: Bool {
         if case .invalidToken = self { return true }
         return false
     }
 }
 
 /// Client for ListenBrainz (https://api.listenbrainz.org) and compatible self-hosted servers
-/// such as Maloja or Koito using the `/1/validate-token` and `/1/submit-listens` endpoints.
-struct ListenBrainzClient {
-    let baseURL: URL
-    let token: String
+/// such as Maloja or Koito using `/1/validate-token` and `/1/submit-listens`.
+public struct ListenBrainzClient: Sendable {
+    public let baseURL: URL
+    public let token: String
 
-    static let defaultEndpointString = "https://api.listenbrainz.org"
-    static let tokenSettingsURL = URL(string: "https://listenbrainz.org/settings/")
+    public static let defaultEndpointString = "https://api.listenbrainz.org"
+    public static let tokenSettingsURL = URL(string: "https://listenbrainz.org/settings/")
 
     /// ListenBrainz requires a descriptive User-Agent identifying the client and contact URL.
     private static let userAgent = "Scrobblemaxx/1.0 ( https://github.com/jun0p3r/scrobblemaxx )"
     private static let clientVersion = "1.0"
 
-    static var defaultEndpoint: URL {
+    public static var defaultEndpoint: URL {
         guard let url = URL(string: defaultEndpointString) else {
             preconditionFailure("Invalid default ListenBrainz endpoint")
         }
         return url
+    }
+
+    public init(baseURL: URL, token: String) {
+        self.baseURL = baseURL
+        self.token = token
     }
 
     /// Normalizes a user-entered server URL so common variants work seamlessly:
@@ -70,7 +75,7 @@ struct ListenBrainzClient {
     /// - `https://host/apis/listenbrainz`
     /// - `https://host/apis/listenbrainz/1/`
     /// - `https://host/apis/listenbrainz/1/submit-listens`
-    static func normalizedBaseURL(from raw: String) -> URL? {
+    public static func normalizedBaseURL(from raw: String) -> URL? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return defaultEndpoint }
 
@@ -99,18 +104,18 @@ struct ListenBrainzClient {
         return comps.url
     }
 
-    var isOfficialServer: Bool {
+    public var isOfficialServer: Bool {
         let host = baseURL.host?.lowercased() ?? ""
         return host == "api.listenbrainz.org" || host == "listenbrainz.org"
     }
 
     /// Short display label for the server (e.g. "ListenBrainz" or custom hostname).
-    var serverDisplayName: String {
+    public var serverDisplayName: String {
         isOfficialServer ? "ListenBrainz" : (baseURL.host ?? "ListenBrainz")
     }
 
     /// Opens the user's ListenBrainz profile, or the web root for a self-hosted server.
-    func profileURL(username: String) -> URL? {
+    public func profileURL(username: String) -> URL? {
         if isOfficialServer {
             var allowed = CharacterSet.urlPathAllowed
             allowed.remove(charactersIn: "/")
@@ -187,7 +192,7 @@ struct ListenBrainzClient {
     // MARK: Auth
 
     /// Validates the user token via `GET /1/validate-token` and returns the associated username.
-    func validateToken() async throws -> String {
+    public func validateToken() async throws -> String {
         let request = try makeRequest(path: "/1/validate-token", method: "GET")
         let json = try await perform(request)
 
@@ -206,7 +211,7 @@ struct ListenBrainzClient {
 
     // MARK: Scrobbling
 
-    func updateNowPlaying(_ track: Track) async throws {
+    public func updateNowPlaying(_ track: Track) async throws {
         let payload: [String: Any] = [
             "listen_type": "playing_now",
             "payload": [
@@ -219,7 +224,7 @@ struct ListenBrainzClient {
     }
 
     /// Submits up to 50 listens in one request (`single` for 1 item, `import` for batches).
-    func scrobble(_ items: [Scrobble]) async throws {
+    public func scrobble(_ items: [Scrobble]) async throws {
         let items = Array(items.prefix(50))
         guard !items.isEmpty else { return }
 

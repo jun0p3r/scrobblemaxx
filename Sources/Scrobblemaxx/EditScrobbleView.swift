@@ -1,3 +1,4 @@
+import ScrobblemaxxCore
 import SwiftUI
 
 struct EditScrobbleView: View {

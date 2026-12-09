@@ -1,4 +1,5 @@
 import AppKit
+import ScrobblemaxxCore
 import SwiftUI
 
 /// Appearance preferences shared by the panel and the Appearance settings tab.

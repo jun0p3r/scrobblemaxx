@@ -1,86 +1,106 @@
 # AGENTS.md
 
-Guidance for coding agents working on **Scrobblemaxx**, a native macOS menu-bar app that scrobbles Apple Music playback to ListenBrainz (including compatible self-hosted servers) and/or Last.fm.
+Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS** app that scrobbles Apple Music playback to ListenBrainz (including compatible self-hosted servers such as Maloja) and/or Last.fm.
 
 ## Project Overview
 
-- **Platform & Toolchain**: Pure Swift Package (`Package.swift`, Swift 5.9+) targeting **macOS 13.0+** (`LSMinimumSystemVersion` = `13.0`) with progressive enhancement for **macOS 26 Liquid Glass** and modern SwiftUI APIs via `#available(macOS 26, *)`.
-- **App Mode**: Menu-bar-only agent app (`LSUIElement = true` in `Info.plist`) with no Dock icon.
-- **Dependencies**: Zero third-party packages; uses Apple system frameworks only (`SwiftUI`, `AppKit`, `Foundation`, `CryptoKit`, `Security`, `ServiceManagement`, `CoreServices`, `os`).
+- **Platforms & Toolchain**:
+  - **Shared Core (`ScrobblemaxxCore`)**: Pure Swift Package library (`Package.swift`, Swift 5.9+) targeting **macOS 13.0+** and **iOS 16.0+**.
+  - **macOS App (`Scrobblemaxx macOS`)**: Menu-bar-only agent app (`LSUIElement = true`) targeting **macOS 13.0+** with progressive enhancement for **macOS 26 Liquid Glass** (`#available(macOS 26, *)`).
+  - **iOS App (`Scrobblemaxx iOS`)**: Native iPhone & iPad app targeting **iOS 16.0+** with **iOS 26 Liquid Glass** (`#available(iOS 26, *)`), using Apple Music library play-count comparison (`MPMediaQuery`) + `BGAppRefreshTask`.
+- **Dependencies**: Zero third-party packages; Apple system frameworks only (`SwiftUI`, `AppKit` / `UIKit`, `Foundation`, `CryptoKit`, `Security`, `ServiceManagement`, `CoreServices`, `MediaPlayer`, `BackgroundTasks`, `os`).
 
-## Build, Run & Verification
+## Build, Test & Verification
 
-- **Xcode / MCP**: Prefer `BuildProject` and `XcodeRefreshCodeIssuesInFile` when working from Xcode.
-- **Command-line debug build**:
+- **SwiftPM build & unit tests** (`ScrobblemaxxCore`, macOS executable, and Swift Testing suite):
   ```bash
   swift build
+  swift test
   ```
-- **Release `.app` bundle** (default: host architecture; optionally pass `arm64` or `x86_64`):
+- **Xcode Multiplatform Project (`Scrobblemaxx.xcodeproj`)**:
+  - **iOS Simulator**:
+    ```bash
+    xcodebuild -project Scrobblemaxx.xcodeproj -scheme "Scrobblemaxx iOS" -destination "platform=iOS Simulator,name=iPhone 18 Pro" build
+    ```
+  - **macOS App**:
+    ```bash
+    xcodebuild -project Scrobblemaxx.xcodeproj -scheme "Scrobblemaxx macOS" -destination "platform=macOS" build
+    ```
+- **Release macOS `.app` bundle** (default: host architecture; optionally pass `arm64` or `x86_64`):
   ```bash
   ./build.sh
   open build/Scrobblemaxx.app
   ```
-  `build.sh` compiles the release binary, generates `AppIcon.icns` from `Resources/AppIcon.png`, copies `Info.plist`, and ad-hoc signs the bundle with a bundle-identifier designated requirement (`designated => identifier "com.fr.LastfmScrobbler"`) so macOS Automation and Keychain permissions survive rebuilds.
-- **Hackintosh / OCLP TCC helper**: `tools/grant-music-access.sh` is an opt-in user workaround for systems that never display Automation prompts. Do not run it automatically.
+- **Hackintosh / OCLP TCC helper**: `tools/grant-music-access.sh` is an opt-in macOS workaround for systems that never display Automation prompts. Do not run it automatically.
 
 ## Architecture & Source Map
 
-All Swift sources live in `Sources/Scrobblemaxx/`:
+### Shared Core (`Sources/ScrobblemaxxCore/`)
 
 | File | Responsibility |
 | --- | --- |
-| `App.swift` | `@main` `ScrobblemaxxApp` (`MenuBarExtra` with `.window` style), `MenuBarIcon` (macOS 26 SF Symbols with custom-drawn macOS 13–15 fallbacks), and `AuxWindow` (AppKit `NSWindow` / `NSTabViewController` host for Settings and Edit windows). |
-| `ScrobbleEngine.swift` | `@MainActor` `ObservableObject` coordinating playback state, scrobble thresholds, per-service offline queue, history (up to 50 items), saved metadata correction rules, avatar loading, and ListenBrainz / Last.fm authentication. |
-| `MusicObserver.swift` | Listens to `com.apple.Music.playerInfo` via `DistributedNotificationCenter` (requires no Automation permission). |
-| `MusicBridge.swift` | Serialized AppleScript bridge (`DispatchQueue`) for playback position, album artwork bytes, and initial launch snapshot. |
+| `Models.swift` | Shared `Track`, `Scrobble`, `ScrobbleService`, `HistoryItem`, `QueuedScrobble`, `EditTarget`, `PlayCountRecord`, `PlayCountSnapshot`, and `DetectedPlay`. |
+| `Keychain.swift` | Single generic-password Keychain item (`com.fr.LastfmScrobbler` / `credentials`) storing Last.fm and ListenBrainz credentials with backward-compatible `Codable` decoding. |
 | `ListenBrainzClient.swift` | ListenBrainz API v1 client (`/1/validate-token`, `/1/submit-listens` with `playing_now`, `single`, and batched `import`), supporting official ListenBrainz and custom self-hosted URLs (Maloja, Koito, etc.). |
-| `LastfmClient.swift` | Signed Last.fm 2.0 API client (MD5 `api_sig`, desktop token/session auth, `track.updateNowPlaying`, batched `track.scrobble` up to 50 tracks, user/album artwork lookup, Error 33 Pro detection). |
-| `ArtworkProvider.swift` | Artwork lookup pipeline (`Music.app` → Last.fm → iTunes Search, skipping Last.fm after Error 33), in-memory + SHA-256 disk cache, and perceived luminance calculation for adaptive scrims. |
-| `Keychain.swift` | Stores all secrets (`apiKey`, `apiSecret`, `sessionKey`, `username`, `listenBrainzToken`, `listenBrainzUsername`, `listenBrainzURL`) in a single generic-password Keychain item so rebuilds prompt at most once. |
+| `LastfmClient.swift` | Signed Last.fm 2.0 API client (MD5 `api_sig`, browser token/session auth, `track.updateNowPlaying`, batched `track.scrobble` up to 50 tracks, Error 33 Pro detection). |
+| `ScrobbleStore.swift` | Shared atomic JSON persistence (`queue.json`, `history.json`, `corrections.json`, `playcount_snapshot.json`) under `Application Support/LastfmScrobbler/`, plus correction key helpers. |
+| `PlayCountDiffEngine.swift` | Pure, unit-tested play-count comparison engine for iOS: baseline creation, delta detection (with 30s minimum & anomaly capping), backward timestamp spacing for repeat plays, correction application, and baseline merging. |
+| `ScrobbleCoordinator.swift` | Shared `@MainActor ObservableObject` managing auth, dual-service submission, offline queueing, history, saved corrections, and onboarding state. |
+
+### macOS Menu-Bar App (`Sources/Scrobblemaxx/`)
+
+| File | Responsibility |
+| --- | --- |
+| `App.swift` | `@main` `ScrobblemaxxApp` (`MenuBarExtra`), `MenuBarIcon`, and `AuxWindow` (`NSWindow` / `NSTabViewController` host for Settings, Edit, and OOBE windows). |
+| `ScrobbleEngine.swift` | macOS live playback engine bridging `MusicObserver` + `MusicBridge` + `ArtworkProvider` into `ScrobbleCoordinator`. |
+| `MusicObserver.swift` | Listens to `com.apple.Music.playerInfo` via `DistributedNotificationCenter` (no Automation permission needed). |
+| `MusicBridge.swift` | Serialized AppleScript bridge (`DispatchQueue`) for playback position, artwork bytes, and initial snapshot. Never launches Music implicitly. |
+| `ArtworkProvider.swift` | Artwork lookup (`Music.app` → Last.fm [skips after Error 33] → iTunes Search), SHA-256 disk cache, and luminance calculation. |
 | `MenuView.swift` | 340×340 menu-bar panel with optional blurred artwork backdrop, track metadata, progress bar, Liquid Glass floating controls, and expandable `OptionsCard`. |
 | `TrackProgressBar.swift` | Full-track progress bar with interactive scrobble-threshold marker and floating capsule tooltip. |
 | `SettingsView.swift` | Toolbar-tabbed Settings panes: `GeneralSettingsView`, `AppearanceSettingsView`, and `AccountSettingsView`. |
-| `OnboardingView.swift` | First-run OOBE setup assistant (Welcome, Accounts, Apple Music Access, Ready) with Liquid Glass styling on macOS 26+ and macOS 13–15 fallbacks. |
+| `OnboardingView.swift` | First-run macOS OOBE Setup Assistant (Welcome, Accounts, Apple Music Access, Ready). |
 | `EditScrobbleView.swift` | Grouped-form dialog for editing current or historical track tags and saving persistent correction rules. |
+
+### iOS App (`Sources/ScrobblemaxxIOS/`)
+
+| File | Responsibility |
+| --- | --- |
+| `ScrobblemaxxIOSApp.swift` | `@main` iOS app, 3-tab `TabView` (Scan, History, Settings), foreground scan trigger, `BGAppRefreshTask` scheduling, and OOBE sheet presentation. |
+| `IOSLibraryScanner.swift` | `MPMediaLibrary` authorization, off-main `MPMediaQuery.songs()` snapshot scanning, `PlayCountDiffEngine` diffing, review/auto-scrobble modes, and foreground `MPMusicPlayerController` Now Playing updates. |
+| `ScanView.swift` | Main tab: Now Playing card, detected plays review list with checkboxes, swipe-to-edit/discard, pull-to-refresh, and Liquid Glass floating submit bar. |
+| `HistoryView.swift` | Recent scrobbles list with status indicators, offline retry, and tap-to-edit/resend. |
+| `AccountsSettingsView.swift` | ListenBrainz (token + optional Server URL), Last.fm login, **Auto-scrobble on scan** toggle, baseline reset, and Setup Assistant launcher. |
+| `EditScrobbleSheet.swift` | Edit pending detected plays or sent history entries, with optional persistent correction rules. |
+| `OnboardingSheet.swift` | First-run iOS OOBE sheet (Welcome, Accounts, Apple Music Library Access + Baseline, Scan Mode). |
+| `Info.plist` | Declares `NSAppleMusicUsageDescription`, `UIBackgroundModes` (`fetch`), and `BGTaskSchedulerPermittedIdentifiers`. |
+
+### Unit Tests (`Tests/ScrobblemaxxCoreTests/`)
+
+| File | Responsibility |
+| --- | --- |
+| `ScrobblemaxxCoreTests.swift` | Swift Testing (`@Test`, `#expect`) suite covering `PlayCountDiffEngine`, `ListenBrainzClient` URL normalization/profile URLs, and backward-compatible `Credentials` decoding. |
 
 ## Critical Invariants & Constraints
 
 1. **Preserve legacy identifiers and data paths**:
-   - Bundle ID is `com.fr.LastfmScrobbler` (`Info.plist`, `build.sh`, `Keychain.swift`, `MusicBridge.swift` logger).
-   - Persistent files (`queue.json`, `history.json`, `corrections.json`, `Artwork/`) live under `~/Library/Application Support/LastfmScrobbler/`.
+   - Bundle ID is `com.fr.LastfmScrobbler` across `Info.plist`, `Sources/ScrobblemaxxIOS/Info.plist`, `Scrobblemaxx.xcodeproj`, `build.sh`, `Keychain.swift`, and `MusicBridge.swift`.
+   - Persistent files (`queue.json`, `history.json`, `corrections.json`, `playcount_snapshot.json`, `Artwork/`) live under `Application Support/LastfmScrobbler/`.
    - Do **not** rename these identifiers or directories; existing user Keychain items, TCC permissions, history, and corrections depend on them.
-2. **Never launch Music.app implicitly**:
+2. **Never launch Music.app implicitly on macOS**:
    - Every AppleScript invocation in `MusicBridge` must check `MusicBridge.isMusicRunning` and wrap commands in `if application "Music" is running then ... end if`.
    - Respect declined Automation permission (`-1743` / `errAEEventNotPermitted`) and stop prompting.
-3. **Keep `AuxWindow` for Settings and Edit windows**:
-   - Because this is an `LSUIElement` menu-bar app targeting macOS 13+, AppKit-backed `NSWindow` / `NSTabViewController` windows survive popover dismissal, reliably activate the app, and support deep-linking to a specific `SettingsTab` (e.g. `.account`).
-4. **Maintain macOS 13.0 compatibility**:
-   - Gate macOS 14+ and macOS 26+ APIs (such as Liquid Glass modifiers, `ConcentricRectangle`, `SliderTick`, and `NSApp.activate()`) behind `#available(...)` checks with clean fallbacks.
-   - Keep `Package.swift` and `Info.plist` deployment targets aligned if the minimum macOS version is ever intentionally changed.
-5. **Respect Last.fm scrobbling rules**:
-   - Tracks of 30 seconds or less are never scrobbled.
-   - Because Last.fm's API cannot edit or delete already-sent scrobbles, editing a sent scrobble resends the corrected entry with the original timestamp and opens the user's Last.fm library for that day.
-
-## UI & Apple HIG Guidelines
-
-- **Liquid Glass (macOS 26+)**:
-  - Let standard macOS popovers, grouped `Form`s, and toolbar settings windows adopt Liquid Glass natively. Avoid opaque custom popover backgrounds when album artwork is disabled or unavailable.
-  - Wrap floating Liquid Glass elements in a `GlassEffectContainer` and coordinate transitions with `@Namespace` / `glassEffectID`.
-  - Use `.glassEffect(.regular, ...)` for floating text-bearing surfaces (`OptionsCard`, marker tooltip) and `.glassEffect(.regular.interactive(), ...)` or `.buttonStyle(.glass)` sparingly for primary floating controls. Never layer glass on top of glass.
-  - Use concentric corner geometry (`ConcentricRectangle` with `.containerShape(...)` on macOS 26+, matching continuous corner radii on macOS 13–15) and generous edge padding near rounder window/popover corners.
-- **Adaptive Appearance & Accessibility**:
-  - Force dark color scheme only when rendering text directly over blurred album artwork; otherwise follow the system appearance (Light & Dark Mode).
-  - Respect `accessibilityReduceTransparency` (hide blurred artwork backdrop and use solid fallback surfaces) and `accessibilityReduceMotion` (disable spring/slide transitions).
-  - Avoid `.thin` / `.ultraLight` / `.light` font weights over artwork or translucent materials.
-  - Provide VoiceOver labels/values for icon-only controls, status indicators, and custom progress views, plus standard keyboard shortcuts (`⌘,` for Settings, `Esc` to dismiss overlays/dialogs, Return for default actions).
-- **Native Controls First**:
-  - Prefer native SwiftUI controls over `NSViewRepresentable` whenever available on the target OS (e.g., native `Slider` with `SliderTick` on macOS 26+, retaining `NSSlider` only as a macOS 13–15 fallback).
-  - Use `.formStyle(.grouped)` for Settings panes and metadata edit dialogs, and restore the most recently viewed Settings pane on reopen.
+3. **Never flood historical scrobbles on iOS first scan**:
+   - When `playcount_snapshot.json` does not exist yet, `IOSLibraryScanner` must capture a baseline snapshot without emitting scrobbles.
+   - Review-before-scrobbling is the default (`autoScrobbleOnScan == false`) so users who also scrobble on macOS can uncheck iCloud-synced plays before submitting.
+4. **Maintain OS compatibility with progressive Liquid Glass**:
+   - macOS **13.0+** and iOS **16.0+** minimum targets; gate macOS 26 / iOS 26 Liquid Glass APIs (`GlassEffectContainer`, `.glassEffect`, `.buttonStyle(.glass)` / `.glassProminent`, `ConcentricRectangle`, `SliderTick`) behind `#available(...)` with clean fallbacks.
+   - Respect `accessibilityReduceTransparency` and `accessibilityReduceMotion` on both platforms.
 
 ## Code Style & Testing
 
 - **Formatting**: 4-space indentation, clear `// MARK: -` sectioning, simple sorted imports at the top of each file.
-- **Conventions**: PascalCase for types, camelCase for properties/methods, `@State private var` for SwiftUI view state, `let` for constants.
+- **Conventions**: PascalCase for types, camelCase for properties/methods, `@State private var` for SwiftUI state, `let` for constants.
 - **Safety**: Avoid force unwrapping (`!`), especially on `URL(string:)` and optionals.
-- **Concurrency**: Prefer Swift `async`/`await` and `@MainActor` isolation over Combine pipelines. (Note: `ScrobbleEngine` uses `ObservableObject`/`@Published` for macOS 13 compatibility.)
-- **Testing**: When adding tests, use Swift's `Testing` framework for unit tests and `XCUIAutomation` for UI tests.
+- **Concurrency**: Prefer Swift `async`/`await` and `@MainActor` isolation over Combine pipelines.
+- **Testing**: Use Swift's `Testing` framework (`@Suite`, `@Test`, `#expect`) for unit tests and `XCUIAutomation` for UI tests.

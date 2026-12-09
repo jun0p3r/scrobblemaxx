@@ -1,47 +1,41 @@
 # Scrobblemaxx
 
-A small menu-bar app for macOS that scrobbles what you play in Apple Music to ListenBrainz (or a compatible self-hosted server like Maloja) and/or Last.fm.
+A native **macOS & iOS** app that scrobbles your Apple Music listening to **ListenBrainz** (including self-hosted servers like Maloja or Koito) and/or **Last.fm**.
 
 > this project heavily relied on models from anthropic and google!!!!!!!!!!!
 
 ## What it does
-- Shows the current song over its album art, with a progress bar. The small line on the bar marks when the song will scrobble, and turns green once it has.
-- Scrobbles to ListenBrainz (including self-hosted ListenBrainz-compatible servers such as Maloja) and/or Last.fm automatically, and queues scrobbles to send later if you're offline.
-- Lets you fix wrong song info before or after it's scrobbled.
-- Lets you choose when a song counts as played, and how the panel looks.
+- **macOS (menu-bar app):** Real-time Apple Music tracking with blurred album art, interactive progress bar, Liquid Glass controls, offline queue, OOBE setup assistant, and track metadata editing.
+- **iOS (iPhone & iPad app):** Compares Apple Music library play counts against a saved baseline (the same reliable approach Last.fm’s iOS app uses) — with a review-before-scrobbling list by default, an optional **Auto-scrobble on scan** toggle, background refresh (`BGAppRefreshTask`), live Now Playing while open, and tag editing.
+- **Dual-service scrobbling:** Connect ListenBrainz, a self-hosted ListenBrainz-compatible server (e.g. Maloja), Last.fm, or both at the same time.
 
-## Setup
+## Building & Running
 
-**Quick option: download it.** Grab the zip for your Mac from the [Releases page](https://github.com/jun0p3r/scrobblemaxx/releases): *AppleSilicon* for M1/M2/M3/M4 Macs, *Intel* for older Macs. Unzip it and move the app to Applications. The first time you open it, macOS will block it because it isn't from an identified developer. Go to System Settings → Privacy & Security, scroll down, and click **Open Anyway**. Then skip to step 3.
+### Option 1: Open in Xcode (macOS + iOS)
+Open `Scrobblemaxx.xcodeproj` in Xcode and choose either scheme:
+- **`Scrobblemaxx iOS`** — run on an iOS Simulator or your iPhone/iPad (select your Signing Team in Signing & Capabilities for physical devices).
+- **`Scrobblemaxx macOS`** — run the macOS menu-bar app directly.
 
-**Or build it yourself:**
-
-**1. Install Apple's developer tools** (only needed once). Open Terminal and run:
+### Option 2: Build the macOS `.app` from Terminal
 ```bash
-xcode-select --install
-```
-
-**2. Download and build the app:**
-```bash
-git clone https://github.com/jun0p3r/scrobblemaxx.git
-cd scrobblemaxx
 ./build.sh
 open build/Scrobblemaxx.app
 ```
-A music-note icon appears in your menu bar. You can drag `build/Scrobblemaxx.app` into your Applications folder if you like.
 
-**3. Connect ListenBrainz (free, recommended) and/or Last.fm:**
-1. Click the menu-bar icon, then **Connect Account…** (or click **⌃** → **Settings** → **Accounts**).
-2. **ListenBrainz:** grab your **User Token** from https://listenbrainz.org/settings/, paste it in, and click **Connect**. (For a self-hosted server like Maloja, also enter its ListenBrainz API URL in **Server URL**, e.g. `https://your-host/apis/listenbrainz`.)
-3. **Last.fm (optional):** paste an existing Last.fm API key and shared secret (note: new Last.fm API keys require Last.fm Pro; existing keys continue to scrobble for free), click **Log In with Last.fm…**, approve access in your browser, and click **Finish Login**.
+### Run Core Unit Tests
+```bash
+swift test
+```
 
-You can connect either service on its own, or both at the same time.
-
-**4. Play something in Music.** If macOS asks whether Scrobblemaxx can control Music, click **Allow**. This lets the app show the right playback time and album art.
-
-That's it. To start the app automatically, turn on **Open at login** in Settings → General.
+## Setup
+On first launch (macOS or iOS), the **Setup Assistant** walks you through:
+1. **ListenBrainz (free, recommended):** Paste your User Token from https://listenbrainz.org/settings/ (and optionally a custom Server URL such as `https://your-host/apis/listenbrainz` for Maloja).
+2. **Last.fm (optional):** Enter an existing Last.fm API key & shared secret (new keys require Last.fm Pro; existing keys continue to scrobble for free), approve in your browser, and finish login.
+3. **Apple Music access:**
+   - **macOS:** Allow Automation access to Music for exact playback time and artwork.
+   - **iOS:** Allow Media & Apple Music access to record your starting play-count baseline (existing library history won’t be flood-scrobbled).
 
 ## Tips
-- **Fixing a scrobble:** click **⌃**, then *Edit Current Track* or one of your recent scrobbles. For tracks that were already sent, Scrobblemaxx sends a corrected scrobble with the original timestamp and opens your listening history so you can delete the old entry.
-- **The time looks wrong, or says "estimated":** the app isn't allowed to control Music. Turn it on in System Settings → Privacy & Security → Automation.
-- **Hackintosh users:** if the "control Music" popup never appears, run `tools/grant-music-access.sh` once. Your Terminal needs Full Disk Access first.
+- **Using both Mac and iPhone:** Because iCloud Music Library syncs play counts across devices, keep **Auto-scrobble on scan** off on iOS if you also run Scrobblemaxx on your Mac so you can uncheck Mac-scrobbled plays in the Scan tab before submitting.
+- **Fixing a scrobble:** Edit a pending track before it’s sent, or edit a sent scrobble in History to resend it with the original timestamp and save an automatic correction rule for future plays.
+- **Hackintosh users (macOS):** If the "control Music" Automation prompt never appears, run `tools/grant-music-access.sh` once (Terminal needs Full Disk Access first).

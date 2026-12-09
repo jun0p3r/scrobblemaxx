@@ -1,0 +1,446 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AA000000000000000000002B /* ScrobblemaxxCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000000000000000000029 /* ScrobblemaxxCore */; };
+		AA000000000000000000002C /* ScrobblemaxxCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA000000000000000000002A /* ScrobblemaxxCore */; };
+		AA0000000000000000000033 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000032 /* Assets.xcassets */; };
+		AA0000000000000000000034 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000032 /* Assets.xcassets */; };
+		AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000064 /* AccountsSettingsView.swift */; };
+		AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000066 /* EditScrobbleSheet.swift */; };
+		AA0000000000000000000069 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000068 /* HistoryView.swift */; };
+		AA000000000000000000006B /* IOSLibraryScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006A /* IOSLibraryScanner.swift */; };
+		AA000000000000000000006D /* OnboardingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006C /* OnboardingSheet.swift */; };
+		AA000000000000000000006F /* ScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006E /* ScanView.swift */; };
+		AA0000000000000000000071 /* ScrobblemaxxIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000070 /* ScrobblemaxxIOSApp.swift */; };
+		AA0000000000000000000073 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000072 /* App.swift */; };
+		AA0000000000000000000075 /* ArtworkProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000074 /* ArtworkProvider.swift */; };
+		AA0000000000000000000077 /* EditScrobbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000076 /* EditScrobbleView.swift */; };
+		AA0000000000000000000079 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000078 /* MenuView.swift */; };
+		AA000000000000000000007B /* MusicBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000007A /* MusicBridge.swift */; };
+		AA000000000000000000007D /* MusicObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000007C /* MusicObserver.swift */; };
+		AA000000000000000000007F /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000007E /* OnboardingView.swift */; };
+		AA0000000000000000000081 /* ScrobbleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000080 /* ScrobbleEngine.swift */; };
+		AA0000000000000000000083 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000082 /* SettingsView.swift */; };
+		AA0000000000000000000085 /* TrackProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000084 /* TrackProgressBar.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		AA000000000000000000000A /* Scrobblemaxx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scrobblemaxx.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA000000000000000000000B /* Scrobblemaxx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scrobblemaxx.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000000032 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
+		AA0000000000000000000035 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000000036 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000000064 /* AccountsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsSettingsView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000066 /* EditScrobbleSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditScrobbleSheet.swift; sourceTree = "<group>"; };
+		AA0000000000000000000068 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		AA000000000000000000006A /* IOSLibraryScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSLibraryScanner.swift; sourceTree = "<group>"; };
+		AA000000000000000000006C /* OnboardingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSheet.swift; sourceTree = "<group>"; };
+		AA000000000000000000006E /* ScanView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000070 /* ScrobblemaxxIOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobblemaxxIOSApp.swift; sourceTree = "<group>"; };
+		AA0000000000000000000072 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		AA0000000000000000000074 /* ArtworkProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkProvider.swift; sourceTree = "<group>"; };
+		AA0000000000000000000076 /* EditScrobbleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditScrobbleView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000078 /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
+		AA000000000000000000007A /* MusicBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBridge.swift; sourceTree = "<group>"; };
+		AA000000000000000000007C /* MusicObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicObserver.swift; sourceTree = "<group>"; };
+		AA000000000000000000007E /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000080 /* ScrobbleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbleEngine.swift; sourceTree = "<group>"; };
+		AA0000000000000000000082 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000084 /* TrackProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackProgressBar.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AA0000000000000000000015 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000000000000000000002B /* ScrobblemaxxCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000018 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA000000000000000000002C /* ScrobblemaxxCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AA0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000004 /* ScrobblemaxxIOS */,
+				AA0000000000000000000005 /* Scrobblemaxx */,
+				AA0000000000000000000006 /* Resources */,
+				AA0000000000000000000036 /* Info.plist */,
+				AA0000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AA000000000000000000000A /* Scrobblemaxx.app */,
+				AA000000000000000000000B /* Scrobblemaxx.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000004 /* ScrobblemaxxIOS */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000035,
+				AA0000000000000000000064,
+				AA0000000000000000000066,
+				AA0000000000000000000068,
+				AA000000000000000000006A,
+				AA000000000000000000006C,
+				AA000000000000000000006E,
+				AA0000000000000000000070,
+			);
+			name = ScrobblemaxxIOS;
+			path = Sources/ScrobblemaxxIOS;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000005 /* Scrobblemaxx */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000072,
+				AA0000000000000000000074,
+				AA0000000000000000000076,
+				AA0000000000000000000078,
+				AA000000000000000000007A,
+				AA000000000000000000007C,
+				AA000000000000000000007E,
+				AA0000000000000000000080,
+				AA0000000000000000000082,
+				AA0000000000000000000084,
+			);
+			name = Scrobblemaxx;
+			path = Sources/Scrobblemaxx;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000006 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000032 /* Assets.xcassets */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AA000000000000000000000C /* Scrobblemaxx iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000021 /* Build configuration list for PBXNativeTarget "Scrobblemaxx iOS" */;
+			buildPhases = (
+				AA0000000000000000000014 /* Sources */,
+				AA0000000000000000000015 /* Frameworks */,
+				AA0000000000000000000016 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Scrobblemaxx iOS";
+			packageProductDependencies = (
+				AA0000000000000000000029 /* ScrobblemaxxCore */,
+			);
+			productName = Scrobblemaxx;
+			productReference = AA000000000000000000000A /* Scrobblemaxx.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AA000000000000000000000D /* Scrobblemaxx macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000000024 /* Build configuration list for PBXNativeTarget "Scrobblemaxx macOS" */;
+			buildPhases = (
+				AA0000000000000000000017 /* Sources */,
+				AA0000000000000000000018 /* Frameworks */,
+				AA0000000000000000000019 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Scrobblemaxx macOS";
+			packageProductDependencies = (
+				AA000000000000000000002A /* ScrobblemaxxCore */,
+			);
+			productName = Scrobblemaxx;
+			productReference = AA000000000000000000000B /* Scrobblemaxx.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AA0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = AA000000000000000000001E /* Build configuration list for PBXProject "Scrobblemaxx" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AA0000000000000000000002;
+			packageReferences = (
+				AA0000000000000000000028 /* XCLocalSwiftPackageReference "." */,
+			);
+			productRefGroup = AA0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AA000000000000000000000C /* Scrobblemaxx iOS */,
+				AA000000000000000000000D /* Scrobblemaxx macOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AA0000000000000000000016 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000033 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000019 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000034 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000000014 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000065,
+				AA0000000000000000000067,
+				AA0000000000000000000069,
+				AA000000000000000000006B,
+				AA000000000000000000006D,
+				AA000000000000000000006F,
+				AA0000000000000000000071,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA0000000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000000073,
+				AA0000000000000000000075,
+				AA0000000000000000000077,
+				AA0000000000000000000079,
+				AA000000000000000000007B,
+				AA000000000000000000007D,
+				AA000000000000000000007F,
+				AA0000000000000000000081,
+				AA0000000000000000000083,
+				AA0000000000000000000085,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		AA000000000000000000001F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000020 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AA0000000000000000000022 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/ScrobblemaxxIOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fr.LastfmScrobbler;
+				PRODUCT_NAME = Scrobblemaxx;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		AA0000000000000000000023 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Sources/ScrobblemaxxIOS/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fr.LastfmScrobbler;
+				PRODUCT_NAME = Scrobblemaxx;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		AA0000000000000000000025 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fr.LastfmScrobbler;
+				PRODUCT_NAME = Scrobblemaxx;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Debug;
+		};
+		AA0000000000000000000026 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fr.LastfmScrobbler;
+				PRODUCT_NAME = Scrobblemaxx;
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AA000000000000000000001E /* Build configuration list for PBXProject "Scrobblemaxx" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA000000000000000000001F /* Debug */,
+				AA0000000000000000000020 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000000000000000000021 /* Build configuration list for PBXNativeTarget "Scrobblemaxx iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000022 /* Debug */,
+				AA0000000000000000000023 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA0000000000000000000024 /* Build configuration list for PBXNativeTarget "Scrobblemaxx macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000000025 /* Debug */,
+				AA0000000000000000000026 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA0000000000000000000028 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA0000000000000000000029 /* ScrobblemaxxCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA0000000000000000000028 /* XCLocalSwiftPackageReference "." */;
+			productName = ScrobblemaxxCore;
+		};
+		AA000000000000000000002A /* ScrobblemaxxCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA0000000000000000000028 /* XCLocalSwiftPackageReference "." */;
+			productName = ScrobblemaxxCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AA0000000000000000000001 /* Project object */;
+}

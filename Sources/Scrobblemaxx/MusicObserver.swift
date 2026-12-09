@@ -1,4 +1,5 @@
 import Foundation
+import ScrobblemaxxCore
 
 enum PlayerState: String {
     case playing = "Playing", paused = "Paused", stopped = "Stopped"

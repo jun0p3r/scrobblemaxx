@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import ScrobblemaxxCore
 
 /// Finds album art (Music.app → Last.fm → iTunes Search) and caches it in memory and on disk.
 @MainActor

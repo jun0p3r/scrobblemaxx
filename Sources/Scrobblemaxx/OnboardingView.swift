@@ -1,4 +1,5 @@
 import AppKit
+import ScrobblemaxxCore
 import ServiceManagement
 import SwiftUI
 
