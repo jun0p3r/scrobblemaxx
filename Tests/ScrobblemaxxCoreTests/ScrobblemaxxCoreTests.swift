@@ -51,10 +51,10 @@ struct PlayCountDiffEngineTests {
         #expect(detected[2].scrobble.timestamp == Int(latest.timeIntervalSince1970 - 900))
     }
 
-    @Test("Ignores tracks of 30 seconds or less")
-    func ignoresShortTracks() {
+    @Test("Detects plays of short tracks (no 30-second minimum)")
+    func detectsShortTracks() {
         let t0 = Date(timeIntervalSince1970: 1_700_000_000)
-        let shortTrack = Track(artist: "Interlude", title: "Intro", duration: 30, persistentID: "303")
+        let shortTrack = Track(artist: "Interlude", title: "Intro", duration: 26, persistentID: "303")
         let baseline = PlayCountDiffEngine.makeSnapshot(
             from: [LibrarySongEntry(persistentID: "303", track: shortTrack, playCount: 0, lastPlayedDate: nil)],
             now: t0
@@ -66,7 +66,7 @@ struct PlayCountDiffEngineTests {
             now: t0.addingTimeInterval(200)
         )
 
-        #expect(detected.isEmpty)
+        #expect(detected.count == 2)
     }
 
     @Test("Handles newly added tracks based on baseline timestamp")

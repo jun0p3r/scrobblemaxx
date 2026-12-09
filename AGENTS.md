@@ -44,7 +44,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 | `ListenBrainzClient.swift` | ListenBrainz API v1 client (`/1/validate-token`, `/1/submit-listens` with `playing_now`, `single`, and batched `import`), supporting official ListenBrainz and custom self-hosted URLs (Maloja, Koito, etc.). |
 | `LastfmClient.swift` | Signed Last.fm 2.0 API client (MD5 `api_sig`, browser token/session auth, `track.updateNowPlaying`, batched `track.scrobble` up to 50 tracks, Error 33 Pro detection). |
 | `ScrobbleStore.swift` | Shared atomic JSON persistence (`queue.json`, `history.json`, `corrections.json`, `playcount_snapshot.json`) under `Application Support/LastfmScrobbler/`, plus correction key helpers. |
-| `PlayCountDiffEngine.swift` | Pure, unit-tested play-count comparison engine for iOS: baseline creation, delta detection (with 30s minimum & anomaly capping), backward timestamp spacing for repeat plays, correction application, and baseline merging. |
+| `PlayCountDiffEngine.swift` | Pure, unit-tested play-count comparison engine for iOS: baseline creation, delta detection (with anomaly capping; no minimum track length), backward timestamp spacing for repeat plays, correction application, and baseline merging. |
 | `ScrobbleCoordinator.swift` | Shared `@MainActor ObservableObject` managing auth, dual-service submission, offline queueing, history, saved corrections, and onboarding state. |
 
 ### macOS Menu-Bar App (`Sources/Scrobblemaxx/`)

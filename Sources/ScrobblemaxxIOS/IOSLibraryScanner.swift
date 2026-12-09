@@ -5,7 +5,7 @@ import ScrobblemaxxCore
 import UIKit
 
 /// iOS Apple Music scrobble scanner using `MPMediaQuery` play-count diffing
-/// (the same reliable mechanism used by Last.fm's official iOS app).
+/// (the same reliable mechanism used by last.fm).
 @MainActor
 final class IOSLibraryScanner: ObservableObject {
     static let backgroundTaskIdentifier = "com.fr.LastfmScrobbler.library-scan"

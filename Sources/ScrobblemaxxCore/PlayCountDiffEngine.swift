@@ -19,9 +19,6 @@ public struct LibrarySongEntry: Equatable, Sendable {
 /// Compares Apple Music library play counts against a stored baseline snapshot (the same
 /// mechanism Last.fm's iOS app uses) to detect completed listens reliably without skipped-track noise.
 public enum PlayCountDiffEngine {
-    /// Minimum track duration required for scrobbling (Last.fm & ListenBrainz standard rule).
-    public static let minimumTrackDuration: TimeInterval = 30
-
     /// Creates a fresh baseline snapshot from the user's current library without emitting scrobbles.
     public static func makeSnapshot(from entries: [LibrarySongEntry], now: Date = Date()) -> PlayCountSnapshot {
         var items: [String: PlayCountRecord] = [:]
@@ -66,7 +63,6 @@ public enum PlayCountDiffEngine {
 
         for entry in entries {
             guard !entry.persistentID.isEmpty,
-                  entry.track.duration > minimumTrackDuration,
                   !entry.track.artist.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   !entry.track.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             else { continue }

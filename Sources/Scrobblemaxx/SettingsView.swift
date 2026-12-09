@@ -80,8 +80,6 @@ struct GeneralSettingsView: View {
                               systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.orange)
                     }
-                    Text("Tracks of 30 seconds or less are never scrobbled.")
-                        .foregroundStyle(.secondary)
                 }
                 .font(.caption)
                 .fixedSize(horizontal: false, vertical: true)

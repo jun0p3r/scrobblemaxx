@@ -225,7 +225,7 @@ final class ScrobbleEngine: ObservableObject {
     }
 
     func threshold(for track: Track) -> TimeInterval? {
-        guard track.duration > PlayCountDiffEngine.minimumTrackDuration else { return nil }
+        guard track.duration > 0 else { return nil }
         let point = track.duration * min(max(scrobblePercent, 0), 1)
         return capAtFourMinutes ? min(point, 240) : point
     }

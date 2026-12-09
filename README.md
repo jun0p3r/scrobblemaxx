@@ -9,6 +9,12 @@ A native **macOS & iOS** app that scrobbles your Apple Music listening to **List
 - **iOS (iPhone & iPad app):** Compares Apple Music library play counts against a saved baseline (the same reliable approach Last.fm’s iOS app uses) — with a review-before-scrobbling list by default, an optional **Auto-scrobble on scan** toggle, background refresh (`BGAppRefreshTask`), live Now Playing while open, and tag editing.
 - **Dual-service scrobbling:** Connect ListenBrainz, a self-hosted ListenBrainz-compatible server (e.g. Maloja), Last.fm, or both at the same time.
 
+## Screenshots
+
+| macOS menu bar | iOS Scan tab |
+| --- | --- |
+| <img src="docs/screenshots/macos-menu.png" width="360" alt="Scrobblemaxx macOS menu-bar panel showing the now-playing track over blurred album art"> | <img src="docs/screenshots/ios-scan.png" width="240" alt="Scrobblemaxx iOS Scan tab showing All Caught Up after a library scan"> |
+
 ## Building & Running
 
 ### Option 1: Open in Xcode (macOS + iOS)
@@ -37,5 +43,6 @@ On first launch (macOS or iOS), the **Setup Assistant** walks you through:
 
 ## Tips
 - **Using both Mac and iPhone:** Because iCloud Music Library syncs play counts across devices, keep **Auto-scrobble on scan** off on iOS if you also run Scrobblemaxx on your Mac so you can uncheck Mac-scrobbled plays in the Scan tab before submitting.
+- **Short tracks:** There's no 30-second minimum — interludes and skits are scrobbled like any other track (on macOS, once they pass your scrobble point).
 - **Fixing a scrobble:** Edit a pending track before it’s sent, or edit a sent scrobble in History to resend it with the original timestamp and save an automatic correction rule for future plays.
 - **Hackintosh users (macOS):** If the "control Music" Automation prompt never appears, run `tools/grant-music-access.sh` once (Terminal needs Full Disk Access first).
