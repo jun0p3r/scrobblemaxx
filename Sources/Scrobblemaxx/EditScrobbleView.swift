@@ -5,10 +5,10 @@ struct EditScrobbleView: View {
     let target: EditTarget
     let alreadySent: Bool
 
-    @State var artist: String
-    @State var title: String
-    @State var album: String
-    @State var albumArtist: String
+    @State private var artist: String
+    @State private var title: String
+    @State private var album: String
+    @State private var albumArtist: String
     @State private var remember = false
 
     init(target: EditTarget, track: Track, alreadySent: Bool) {
@@ -20,24 +20,43 @@ struct EditScrobbleView: View {
         _albumArtist = State(initialValue: track.albumArtist ?? "")
     }
 
+    private var canSave: Bool {
+        !artist.trimmingCharacters(in: .whitespaces).isEmpty
+            && !title.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(spacing: 0) {
             Form {
-                TextField("Title", text: $title)
-                TextField("Artist", text: $artist)
-                TextField("Album", text: $album)
-                TextField("Album artist", text: $albumArtist)
-            }
+                Section("Track Details") {
+                    TextField("Title", text: $title, prompt: Text("Required"))
+                    TextField("Artist", text: $artist, prompt: Text("Required"))
+                    TextField("Album", text: $album, prompt: Text("Optional"))
+                    TextField("Album Artist", text: $albumArtist, prompt: Text("Optional"))
+                }
 
-            Toggle("Always apply this correction to this track", isOn: $remember)
+                Section {
+                    Toggle("Always apply this correction to this track", isOn: $remember)
+                } footer: {
+                    Text("Future plays of this track in Music will automatically use these tags.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
 
-            if alreadySent {
-                Label("This was already sent. Last.fm can't edit scrobbles through its API, so a corrected one will be sent and your library will open so you can delete the old one.",
-                      systemImage: "info.circle")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                if alreadySent {
+                    Section {
+                        Label("This track was already scrobbled. A corrected scrobble will be sent with the original timestamp and your listening history will open so you can delete the old entry.",
+                              systemImage: "info.circle")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
+            .formStyle(.grouped)
+
+            Divider()
 
             HStack {
                 Spacer()
@@ -48,12 +67,14 @@ struct EditScrobbleView: View {
                                      albumArtist: albumArtist, remember: remember)
                     AuxWindow.close("edit")
                 }
+                .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
-                .disabled(artist.trimmingCharacters(in: .whitespaces).isEmpty
-                          || title.trimmingCharacters(in: .whitespaces).isEmpty)
+                .disabled(!canSave)
             }
+            .padding(.horizontal, 20)
+            .padding(.vertical, 14)
         }
-        .padding(20)
-        .frame(width: 400)
+        .frame(width: 440)
+        .fixedSize()
     }
 }

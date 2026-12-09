@@ -36,6 +36,12 @@ enum LastfmError: Error, LocalizedError {
         if case .api(let code, _) = self { return code == 9 }
         return false
     }
+
+    /// Last.fm error 33 indicates an endpoint that requires Last.fm Pro (Dec 2026 API policy).
+    var isProRequired: Bool {
+        if case .api(let code, _) = self { return code == 33 }
+        return false
+    }
 }
 
 struct LastfmClient {

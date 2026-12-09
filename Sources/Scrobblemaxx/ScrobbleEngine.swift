@@ -1,6 +1,18 @@
 import AppKit
 import Foundation
 
+enum ScrobbleService: String, Codable, CaseIterable, Hashable {
+    case lastfm
+    case listenBrainz
+
+    var displayName: String {
+        switch self {
+        case .lastfm: return "Last.fm"
+        case .listenBrainz: return "ListenBrainz"
+        }
+    }
+}
+
 struct HistoryItem: Codable, Identifiable, Equatable {
     enum Status: String, Codable {
         case queued, sent, resent, ignored, rejected
@@ -9,6 +21,7 @@ struct HistoryItem: Codable, Identifiable, Equatable {
     var original: Track          // metadata as Music reported it (used for correction rules)
     var scrobble: Scrobble       // what was / will be sent
     var status: Status
+    var deliveredTo: Set<ScrobbleService>?
 
     var date: Date { Date(timeIntervalSince1970: TimeInterval(scrobble.timestamp)) }
 }
@@ -16,6 +29,10 @@ struct HistoryItem: Codable, Identifiable, Equatable {
 struct QueuedScrobble: Codable {
     var id: UUID                 // matches a HistoryItem
     var scrobble: Scrobble
+    /// Services still waiting to receive this scrobble. `nil` for legacy or unassigned items.
+    var services: Set<ScrobbleService>?
+    /// Tracks whether at least one service already accepted this scrobble.
+    var hadSuccess: Bool?
 }
 
 enum EditTarget: Equatable {
@@ -28,14 +45,15 @@ final class ScrobbleEngine: ObservableObject {
     // Auth / settings
     @Published private(set) var credentials = Keychain.load()
     @Published private(set) var pendingToken: String?
+    @Published private(set) var hasCompletedOnboarding: Bool = false
     @Published var enabled: Bool = UserDefaults.standard.object(forKey: "enabled") as? Bool ?? true {
         didSet { UserDefaults.standard.set(enabled, forKey: "enabled") }
     }
-    /// Fraction of the track that must be played before scrobbling (Last.fm's guideline is ≥ 50%).
+    /// Fraction of the track that must be played before scrobbling (standard guideline is ≥ 50%).
     @Published var scrobblePercent: Double = UserDefaults.standard.object(forKey: "scrobblePercent") as? Double ?? 0.5 {
         didSet { UserDefaults.standard.set(scrobblePercent, forKey: "scrobblePercent") }
     }
-    /// Also scrobble after 4 minutes of play, whichever comes first (Last.fm's standard rule).
+    /// Also scrobble after 4 minutes of play, whichever comes first (standard rule).
     @Published var capAtFourMinutes: Bool = UserDefaults.standard.object(forKey: "capAtFourMinutes") as? Bool ?? true {
         didSet { UserDefaults.standard.set(capAtFourMinutes, forKey: "capAtFourMinutes") }
     }
@@ -54,6 +72,8 @@ final class ScrobbleEngine: ObservableObject {
     @Published private(set) var history: [HistoryItem] = []
     @Published private(set) var queue: [QueuedScrobble] = []
     @Published private(set) var status: String = ""
+    @Published private(set) var lastfmStatus: String = ""
+    @Published private(set) var listenBrainzStatus: String = ""
     @Published private(set) var avatar: NSImage?
     /// Whether we may ask Music for position/artwork. When denied, position is only an estimate.
     @Published private(set) var musicAccess: MusicBridge.Access = .notDetermined
@@ -73,12 +93,39 @@ final class ScrobbleEngine: ObservableObject {
     private var positionInFlight = false
     private var flushing = false
     private var timers: [Timer] = []
+    private var avatarInFlight = false
+    private var lastfmAvatarUnavailable = false
 
     var client: LastfmClient? {
         credentials.hasAPIKeys ? LastfmClient(apiKey: credentials.apiKey, apiSecret: credentials.apiSecret) : nil
     }
 
+    var listenBrainzClient: ListenBrainzClient? {
+        guard credentials.isListenBrainzLoggedIn,
+              let baseURL = ListenBrainzClient.normalizedBaseURL(from: credentials.listenBrainzURL)
+        else { return nil }
+        return ListenBrainzClient(baseURL: baseURL, token: credentials.listenBrainzToken)
+    }
+
+    var activeServices: Set<ScrobbleService> {
+        var services: Set<ScrobbleService> = []
+        if credentials.isLastfmLoggedIn { services.insert(.lastfm) }
+        if credentials.isListenBrainzLoggedIn { services.insert(.listenBrainz) }
+        return services
+    }
+
+    var listenBrainzServerDisplayName: String {
+        listenBrainzClient?.serverDisplayName ?? "ListenBrainz"
+    }
+
     init() {
+        let storedOnboarding = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
+        let alreadySetUp = storedOnboarding || credentials.isLoggedIn
+        hasCompletedOnboarding = alreadySetUp
+        if alreadySetUp && !storedOnboarding {
+            UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
+        }
+
         queue = Self.load([QueuedScrobble].self, "queue.json")
             ?? Self.load([Scrobble].self, "queue.json")?.map { QueuedScrobble(id: UUID(), scrobble: $0) }
             ?? []
@@ -90,7 +137,8 @@ final class ScrobbleEngine: ObservableObject {
         }
         observer.start()
         Task {
-            await refreshMusicAccess(ask: true)
+            // Defer the system Automation prompt until the user reaches the permission step in OOBE.
+            await refreshMusicAccess(ask: hasCompletedOnboarding)
             // Music only notifies on changes, so pick up whatever is already playing.
             if let snap = await bridge.snapshot(), originalTrack == nil {
                 handle(track: snap.track, state: snap.state, alreadyPlayed: snap.position)
@@ -109,13 +157,16 @@ final class ScrobbleEngine: ObservableObject {
         loadAvatar()
     }
 
-    private var avatarInFlight = false
-
     /// Called when the menu opens: retry the avatar if it failed, and notice if the user has
     /// since granted Music access in System Settings.
     func panelOpened() {
-        if avatar == nil { loadAvatar() }
+        if avatar == nil && !lastfmAvatarUnavailable { loadAvatar() }
         if musicAccess != .granted { Task { await refreshMusicAccess(ask: false) } }
+    }
+
+    func completeOnboarding() {
+        hasCompletedOnboarding = true
+        UserDefaults.standard.set(true, forKey: "hasCompletedOnboarding")
     }
 
     func refreshMusicAccess(ask: Bool) async {
@@ -129,14 +180,23 @@ final class ScrobbleEngine: ObservableObject {
     }
 
     private func loadAvatar() {
-        guard let client, let user = credentials.username else { avatar = nil; return }
+        guard !lastfmAvatarUnavailable, let client, let user = credentials.username else {
+            if credentials.username == nil { avatar = nil }
+            return
+        }
         guard !avatarInFlight else { return }
         avatarInFlight = true
         Task {
             defer { avatarInFlight = false }
-            guard let url = try? await client.userImageURL(user: user),
-                  let (data, _) = try? await URLSession.shared.data(from: url) else { return }
-            avatar = NSImage(data: data)
+            do {
+                guard let url = try await client.userImageURL(user: user),
+                      let (data, _) = try? await URLSession.shared.data(from: url) else { return }
+                avatar = NSImage(data: data)
+            } catch let error as LastfmError where error.isProRequired {
+                lastfmAvatarUnavailable = true
+            } catch {
+                // Transient network error; panelOpened() can retry later.
+            }
         }
     }
 
@@ -258,11 +318,16 @@ final class ScrobbleEngine: ObservableObject {
         currentScrobbled = true
         guard enabled, let raw = originalTrack else { return }
 
+        let targets = activeServices
         let item = HistoryItem(original: raw, scrobble: Scrobble(track: track, timestamp: trackStartTimestamp), status: .queued)
         currentHistoryID = item.id
         history.insert(item, at: 0)
         if history.count > 50 { history.removeLast(history.count - 50) }
-        queue.append(QueuedScrobble(id: item.id, scrobble: item.scrobble))
+        queue.append(QueuedScrobble(
+            id: item.id,
+            scrobble: item.scrobble,
+            services: targets.isEmpty ? nil : targets
+        ))
         save()
         Task { await flushQueue() }
     }
@@ -270,10 +335,28 @@ final class ScrobbleEngine: ObservableObject {
     // MARK: Network
 
     private func sendNowPlaying(_ track: Track) {
-        guard enabled, let client, let sk = credentials.sessionKey else { return }
-        Task {
-            do { try await client.updateNowPlaying(track, sessionKey: sk) }
-            catch { handleError(error) }
+        guard enabled else { return }
+        if let client, let sk = credentials.sessionKey {
+            Task {
+                do {
+                    try await client.updateNowPlaying(track, sessionKey: sk)
+                    lastfmStatus = ""
+                    syncCombinedStatus()
+                } catch {
+                    handleLastfmError(error)
+                }
+            }
+        }
+        if let lb = listenBrainzClient {
+            Task {
+                do {
+                    try await lb.updateNowPlaying(track)
+                    listenBrainzStatus = ""
+                    syncCombinedStatus()
+                } catch {
+                    handleListenBrainzError(error)
+                }
+            }
         }
     }
 
@@ -281,42 +364,157 @@ final class ScrobbleEngine: ObservableObject {
         if let i = history.firstIndex(where: { $0.id == id }) { history[i].status = s }
     }
 
+    private func recordDelivery(_ service: ScrobbleService, for id: UUID) {
+        guard let i = history.firstIndex(where: { $0.id == id }) else { return }
+        var delivered = history[i].deliveredTo ?? []
+        delivered.insert(service)
+        history[i].deliveredTo = delivered
+    }
+
     func flushQueue() async {
-        guard !flushing, !queue.isEmpty, let client, let sk = credentials.sessionKey else { return }
+        guard !flushing, !queue.isEmpty, !activeServices.isEmpty else { return }
         flushing = true
         defer { flushing = false }
 
-        while !queue.isEmpty {
-            let batch = Array(queue.prefix(50))
+        // Assign any legacy or pre-login queued scrobbles to the currently connected service(s).
+        var assignedAny = false
+        for i in queue.indices {
+            if queue[i].services == nil || queue[i].services?.isEmpty == true {
+                queue[i].services = activeServices
+                assignedAny = true
+            }
+        }
+        if assignedAny { save() }
+
+        if let client, let sk = credentials.sessionKey {
+            await flushLastfm(client: client, sessionKey: sk)
+        }
+        if let lb = listenBrainzClient {
+            await flushListenBrainz(client: lb)
+        }
+    }
+
+    private func flushLastfm(client: LastfmClient, sessionKey: String) async {
+        while true {
+            let batch = Array(queue.filter { $0.services?.contains(.lastfm) == true }.prefix(50))
+            guard !batch.isEmpty else { break }
+
             do {
-                let accepted = try await client.scrobble(batch.map(\.scrobble), sessionKey: sk)
-                for (q, ok) in zip(batch, accepted) { setStatus(ok ? .sent : .ignored, for: q.id) }
-                queue.removeFirst(batch.count)
-                status = ""
+                let accepted = try await client.scrobble(batch.map(\.scrobble), sessionKey: sessionKey)
+                for (q, ok) in zip(batch, accepted) {
+                    if ok { recordDelivery(.lastfm, for: q.id) }
+                    completeService(.lastfm, for: q.id, outcome: ok ? .sent : .ignored)
+                }
+                lastfmStatus = ""
+                syncCombinedStatus()
                 save()
             } catch {
-                let transient = (error as? LastfmError)?.isTransient ?? true
-                if !transient {
-                    // Permanent rejection — drop so the queue doesn't jam.
-                    for q in batch { setStatus(.rejected, for: q.id) }
-                    queue.removeFirst(batch.count)
+                let lfmError = error as? LastfmError
+                let keepQueued = (lfmError?.isTransient ?? true) || (lfmError?.isInvalidSession == true)
+                if !keepQueued {
+                    // Permanent rejection — drop this service so the queue doesn't jam.
+                    for q in batch { completeService(.lastfm, for: q.id, outcome: .rejected) }
                     save()
                 }
-                handleError(error)
-                if transient { return }
+                handleLastfmError(error)
+                if keepQueued { break }
             }
         }
     }
 
-    private func handleError(_ error: Error) {
+    private func flushListenBrainz(client: ListenBrainzClient) async {
+        var sentBatches = 0
+        while true {
+            let batch = Array(queue.filter { $0.services?.contains(.listenBrainz) == true }.prefix(50))
+            guard !batch.isEmpty else { break }
+
+            // ListenBrainz rate-limits bursts above 1 request/second.
+            if sentBatches > 0 {
+                try? await Task.sleep(nanoseconds: 1_100_000_000)
+            }
+            do {
+                try await client.scrobble(batch.map(\.scrobble))
+                sentBatches += 1
+                for q in batch {
+                    recordDelivery(.listenBrainz, for: q.id)
+                    completeService(.listenBrainz, for: q.id, outcome: .sent)
+                }
+                listenBrainzStatus = ""
+                syncCombinedStatus()
+                save()
+            } catch {
+                let lbError = error as? ListenBrainzError
+                let keepQueued = (lbError?.isTransient ?? true) || (lbError?.isInvalidToken == true)
+                if !keepQueued {
+                    for q in batch { completeService(.listenBrainz, for: q.id, outcome: .rejected) }
+                    save()
+                }
+                handleListenBrainzError(error)
+                if keepQueued { break }
+            }
+        }
+    }
+
+    /// Marks `service` finished for the queued scrobble matching `id`. Once all target services
+    /// finish, removes the entry from `queue` and updates the corresponding `HistoryItem` status.
+    private func completeService(_ service: ScrobbleService, for id: UUID, outcome: HistoryItem.Status) {
+        guard let i = queue.firstIndex(where: { $0.id == id }) else { return }
+        if outcome == .sent { queue[i].hadSuccess = true }
+        var remaining = queue[i].services ?? []
+        remaining.remove(service)
+        queue[i].services = remaining
+
+        if remaining.isEmpty {
+            let finalStatus: HistoryItem.Status = (queue[i].hadSuccess == true) ? .sent : outcome
+            setStatus(finalStatus, for: id)
+            queue.remove(at: i)
+        }
+    }
+
+    /// Removes a disconnected service from pending queue items so stale entries don't linger.
+    private func dropQueuedService(_ service: ScrobbleService) {
+        var removedAny = false
+        for i in queue.indices.reversed() {
+            guard var remaining = queue[i].services, remaining.contains(service) else { continue }
+            remaining.remove(service)
+            removedAny = true
+            if remaining.isEmpty {
+                let id = queue[i].id
+                if queue[i].hadSuccess == true { setStatus(.sent, for: id) }
+                queue.remove(at: i)
+            } else {
+                queue[i].services = remaining
+            }
+        }
+        if removedAny { save() }
+    }
+
+    private func handleLastfmError(_ error: Error) {
         if let e = error as? LastfmError, e.isInvalidSession {
             credentials.sessionKey = nil
             credentials.username = nil
             Keychain.save(credentials)
-            status = "Session expired — please log in again"
+            lastfmStatus = "Last.fm session expired — please log in again"
         } else {
-            status = error.localizedDescription
+            lastfmStatus = error.localizedDescription
         }
+        syncCombinedStatus()
+    }
+
+    private func handleListenBrainzError(_ error: Error) {
+        if let e = error as? ListenBrainzError, e.isInvalidToken {
+            credentials.listenBrainzUsername = nil
+            Keychain.save(credentials)
+            listenBrainzStatus = "ListenBrainz token was rejected — please reconnect"
+        } else {
+            listenBrainzStatus = error.localizedDescription
+        }
+        syncCombinedStatus()
+    }
+
+    private func syncCombinedStatus() {
+        let messages = [listenBrainzStatus, lastfmStatus].filter { !$0.isEmpty }
+        status = messages.joined(separator: " • ")
     }
 
     // MARK: Editing
@@ -372,33 +570,73 @@ final class ScrobbleEngine: ObservableObject {
                 resend(history[i])
             } else {
                 // Ignored/rejected earlier — try again with the corrected metadata.
+                let targets = activeServices
                 history[i].status = .queued
-                queue.append(QueuedScrobble(id: id, scrobble: history[i].scrobble))
+                queue.append(QueuedScrobble(
+                    id: id,
+                    scrobble: history[i].scrobble,
+                    services: targets.isEmpty ? nil : targets
+                ))
                 Task { await flushQueue() }
             }
         }
         save()
     }
 
-    /// Last.fm's API can't edit or delete scrobbles, so send the corrected one with the
-    /// original timestamp and open the library page where the wrong one can be deleted.
+    /// Resends a corrected scrobble with the original timestamp to the connected service(s)
+    /// and opens the corresponding history page so the old entry can be removed.
     private func resend(_ item: HistoryItem) {
-        guard let client, let sk = credentials.sessionKey else {
-            status = "Log in to send the corrected scrobble"
+        let targets: Set<ScrobbleService>
+        if let delivered = item.deliveredTo, !delivered.isEmpty {
+            let intersection = delivered.intersection(activeServices)
+            targets = intersection.isEmpty ? activeServices : intersection
+        } else {
+            targets = activeServices
+        }
+
+        guard !targets.isEmpty else {
+            status = "Connect an account to send the corrected scrobble"
             return
         }
+
         Task {
-            do {
-                let ok = try await client.scrobble([item.scrobble], sessionKey: sk).first ?? false
-                guard ok else {
-                    status = "Last.fm ignored the correction (scrobbles older than 14 days can't be resent)"
-                    return
+            var anySent = false
+            var openedURLs: [URL] = []
+
+            if targets.contains(.lastfm), let client, let sk = credentials.sessionKey {
+                do {
+                    let ok = try await client.scrobble([item.scrobble], sessionKey: sk).first ?? false
+                    if ok {
+                        anySent = true
+                        recordDelivery(.lastfm, for: item.id)
+                        if let url = libraryURL(for: item.date) { openedURLs.append(url) }
+                    } else {
+                        lastfmStatus = "Last.fm ignored the correction (scrobbles older than 14 days can't be resent)"
+                    }
+                } catch {
+                    handleLastfmError(error)
                 }
+            }
+
+            if targets.contains(.listenBrainz), let lb = listenBrainzClient {
+                do {
+                    try await lb.scrobble([item.scrobble])
+                    anySent = true
+                    recordDelivery(.listenBrainz, for: item.id)
+                    if let url = listenBrainzProfileURL { openedURLs.append(url) }
+                } catch {
+                    handleListenBrainzError(error)
+                }
+            }
+
+            if anySent {
                 setStatus(.resent, for: item.id)
                 save()
                 status = "Correction sent — delete the old scrobble on the page that just opened"
-                if let url = libraryURL(for: item.date) { NSWorkspace.shared.open(url) }
-            } catch { handleError(error) }
+                for url in openedURLs { NSWorkspace.shared.open(url) }
+            } else {
+                syncCombinedStatus()
+            }
         }
     }
 
@@ -410,29 +648,59 @@ final class ScrobbleEngine: ObservableObject {
         return URL(string: "https://www.last.fm/user/\(user)/library?from=\(f.string(from: date))&rangetype=1day")
     }
 
-    var profileURL: URL? {
+    var lastfmProfileURL: URL? {
         credentials.username.flatMap { URL(string: "https://www.last.fm/user/\($0)") }
     }
 
-    // MARK: Auth
+    var listenBrainzProfileURL: URL? {
+        guard let lb = listenBrainzClient, let user = credentials.listenBrainzUsername else { return nil }
+        return lb.profileURL(username: user)
+    }
+
+    /// Primary profile URL when opening a single connected account's profile.
+    var profileURL: URL? {
+        lastfmProfileURL ?? listenBrainzProfileURL
+    }
+
+    // MARK: Auth — Last.fm
 
     func saveAPIKeys(key: String, secret: String) {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
         let secret = secret.trimmingCharacters(in: .whitespacesAndNewlines)
         if key != credentials.apiKey || secret != credentials.apiSecret {
-            credentials = Credentials(apiKey: key, apiSecret: secret)
+            credentials.apiKey = key
+            credentials.apiSecret = secret
+            credentials.sessionKey = nil
+            credentials.username = nil
+            pendingToken = nil
+            avatar = nil
+            lastfmAvatarUnavailable = false
+            ArtworkProvider.shared.resetLastfmAvailability()
             Keychain.save(credentials)
         }
     }
 
     func beginLogin() async {
-        guard let client else { status = "Enter your API key and secret first"; return }
+        guard let client else {
+            lastfmStatus = "Enter your API key and secret first"
+            syncCombinedStatus()
+            return
+        }
         do {
             let token = try await client.getToken()
             pendingToken = token
             NSWorkspace.shared.open(client.authURL(token: token))
-            status = "Approve access in your browser, then click Finish Login"
-        } catch { handleError(error) }
+            lastfmStatus = "Approve access in your browser, then click Finish Login"
+            syncCombinedStatus()
+        } catch {
+            handleLastfmError(error)
+        }
+    }
+
+    func cancelLogin() {
+        pendingToken = nil
+        lastfmStatus = ""
+        syncCombinedStatus()
     }
 
     func finishLogin() async {
@@ -441,12 +709,17 @@ final class ScrobbleEngine: ObservableObject {
             let session = try await client.getSession(token: token)
             credentials.sessionKey = session.key
             credentials.username = session.name
+            lastfmAvatarUnavailable = false
+            ArtworkProvider.shared.resetLastfmAvailability()
             Keychain.save(credentials)
             pendingToken = nil
-            status = ""
+            lastfmStatus = ""
+            syncCombinedStatus()
             loadAvatar()
             await flushQueue()
-        } catch { handleError(error) }
+        } catch {
+            handleLastfmError(error)
+        }
     }
 
     func logout() {
@@ -454,8 +727,55 @@ final class ScrobbleEngine: ObservableObject {
         credentials.username = nil
         pendingToken = nil
         avatar = nil
+        lastfmAvatarUnavailable = false
+        dropQueuedService(.lastfm)
         Keychain.save(credentials)
-        status = ""
+        lastfmStatus = ""
+        syncCombinedStatus()
+    }
+
+    // MARK: Auth — ListenBrainz
+
+    @discardableResult
+    func connectListenBrainz(token: String, serverURL: String) async -> Bool {
+        let trimmedToken = token.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedURL = serverURL.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard !trimmedToken.isEmpty else {
+            listenBrainzStatus = "Enter your ListenBrainz user token"
+            syncCombinedStatus()
+            return false
+        }
+        guard let baseURL = ListenBrainzClient.normalizedBaseURL(from: trimmedURL) else {
+            listenBrainzStatus = "Enter a valid http:// or https:// server URL"
+            syncCombinedStatus()
+            return false
+        }
+
+        let lb = ListenBrainzClient(baseURL: baseURL, token: trimmedToken)
+        do {
+            let username = try await lb.validateToken()
+            credentials.listenBrainzToken = trimmedToken
+            credentials.listenBrainzUsername = username
+            credentials.listenBrainzURL = lb.isOfficialServer ? "" : baseURL.absoluteString
+            Keychain.save(credentials)
+            listenBrainzStatus = ""
+            syncCombinedStatus()
+            await flushQueue()
+            return true
+        } catch {
+            handleListenBrainzError(error)
+            return false
+        }
+    }
+
+    func disconnectListenBrainz() {
+        credentials.listenBrainzToken = ""
+        credentials.listenBrainzUsername = nil
+        dropQueuedService(.listenBrainz)
+        Keychain.save(credentials)
+        listenBrainzStatus = ""
+        syncCombinedStatus()
     }
 
     // MARK: Persistence

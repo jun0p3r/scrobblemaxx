@@ -3,7 +3,23 @@ import SwiftUI
 
 @main
 struct ScrobblemaxxApp: App {
-    @StateObject private var engine = ScrobbleEngine()
+    @StateObject private var engine: ScrobbleEngine
+
+    init() {
+        let engine = ScrobbleEngine()
+        _engine = StateObject(wrappedValue: engine)
+
+        // When launched directly from Xcode or `swift run` (without an .app bundle / Info.plist),
+        // macOS defaults the process to `.prohibited`, which blocks presenting auxiliary NSWindows.
+        DispatchQueue.main.async {
+            if NSApp.activationPolicy() == .prohibited {
+                NSApp.setActivationPolicy(.accessory)
+            }
+            if !engine.hasCompletedOnboarding {
+                AuxWindow.showOnboarding(engine)
+            }
+        }
+    }
 
     var body: some Scene {
         MenuBarExtra {
@@ -79,31 +95,38 @@ enum MenuBarIcon {
 /// they survive the menu-bar panel closing.
 @MainActor
 enum AuxWindow {
+    private static let selectedTabKey = "selectedSettingsTab"
     private static var windows: [String: NSWindow] = [:]
 
     static func show<V: View>(id: String, title: String, replace: Bool = false, content: () -> V) {
         if replace, let old = windows.removeValue(forKey: id) { old.close() }
         let window = windows[id] ?? {
-            let w = NSWindow(contentViewController: NSHostingController(rootView: content()))
+            let host = NSHostingController(rootView: content())
+            host.sizingOptions = .preferredContentSize
+            let w = NSWindow(contentViewController: host)
             w.title = title
             w.styleMask = [.titled, .closable]
             w.isReleasedWhenClosed = false
+            w.isRestorable = false
             w.center()
             windows[id] = w
             return w
         }()
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
+        present(window)
     }
 
     static func close(_ id: String) {
         windows.removeValue(forKey: id)?.close()
     }
 
-    /// Standard macOS settings window: toolbar tabs, title follows the selected tab.
+    /// Standard macOS settings window: toolbar tabs, title follows the selected tab,
+    /// and the most recently viewed pane is restored when reopened.
     static func showSettings(_ engine: ScrobbleEngine, tab: SettingsTab? = nil) {
         let window = windows["settings"] ?? {
-            let tabs = NSTabViewController()
+            let savedIndex = UserDefaults.standard.integer(forKey: selectedTabKey)
+            let initialIndex = SettingsTab.allCases.indices.contains(savedIndex) ? savedIndex : 0
+
+            let tabs = SettingsTabController(selectedTabKey: selectedTabKey)
             tabs.tabStyle = .toolbar
             for t in SettingsTab.allCases {
                 let host: NSViewController
@@ -118,19 +141,24 @@ enum AuxWindow {
                 item.image = NSImage(systemSymbolName: t.symbol, accessibilityDescription: t.title)
                 tabs.addTabViewItem(item)
             }
+            tabs.selectedTabViewItemIndex = initialIndex
+            tabs.persistsSelection = true
+
             let w = NSWindow(contentViewController: tabs)
+            w.title = tabs.tabViewItems[initialIndex].label
             w.styleMask = [.titled, .closable]
             w.toolbarStyle = .preference
             w.isReleasedWhenClosed = false
+            w.isRestorable = false
             w.center()
             windows["settings"] = w
             return w
         }()
         if let tab, let tabs = window.contentViewController as? NSTabViewController {
             tabs.selectedTabViewItemIndex = tab.rawValue
+            window.title = tab.title
         }
-        NSApp.activate(ignoringOtherApps: true)
-        window.makeKeyAndOrderFront(nil)
+        present(window)
     }
 
     private static func hosting<V: View>(_ view: V) -> NSViewController {
@@ -141,8 +169,78 @@ enum AuxWindow {
 
     static func showEdit(_ target: EditTarget, engine: ScrobbleEngine) {
         guard let (track, sent) = engine.editable(target) else { return }
-        show(id: "edit", title: "Edit Scrobble", replace: true) {
+        let title = (target == .current && !sent) ? "Edit Current Track" : "Edit Scrobble"
+        show(id: "edit", title: title, replace: true) {
             EditScrobbleView(target: target, track: track, alreadySent: sent).environmentObject(engine)
+        }
+    }
+
+    static func showOnboarding(_ engine: ScrobbleEngine) {
+        if let existing = windows["onboarding"], existing.isVisible {
+            present(existing)
+            return
+        }
+        windows.removeValue(forKey: "onboarding")?.close()
+        let host = NSHostingController(rootView: OnboardingView().environmentObject(engine))
+        host.sizingOptions = .preferredContentSize
+        let w = NSWindow(contentViewController: host)
+        w.title = "Welcome to Scrobblemaxx"
+        w.styleMask = [.titled, .closable, .fullSizeContentView]
+        w.titleVisibility = .hidden
+        w.titlebarAppearsTransparent = true
+        w.isMovableByWindowBackground = true
+        w.isReleasedWhenClosed = false
+        w.isRestorable = false
+        w.center()
+        windows["onboarding"] = w
+        present(w)
+    }
+
+    /// Reliably surfaces an auxiliary window from a menu-bar popover on macOS 13–26,
+    /// including when launched as an unbundled SwiftPM executable from Xcode.
+    private static func present(_ window: NSWindow) {
+        if NSApp.activationPolicy() == .prohibited {
+            NSApp.setActivationPolicy(.accessory)
+        }
+        if #available(macOS 14, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
+        // Cooperative activation on macOS 14+ can leave accessory windows behind the active app;
+        // briefly lifting the level ensures immediate visibility without adding a Dock icon.
+        window.level = .floating
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            window.level = .normal
+            window.makeKeyAndOrderFront(nil)
+        }
+    }
+}
+
+/// Persists the selected Settings pane and keeps the window title synchronized.
+private final class SettingsTabController: NSTabViewController {
+    private let selectedTabKey: String
+    var persistsSelection = false
+
+    init(selectedTabKey: String) {
+        self.selectedTabKey = selectedTabKey
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var selectedTabViewItemIndex: Int {
+        didSet {
+            guard persistsSelection, tabViewItems.indices.contains(selectedTabViewItemIndex) else { return }
+            UserDefaults.standard.set(selectedTabViewItemIndex, forKey: selectedTabKey)
+            if isViewLoaded {
+                view.window?.title = tabViewItems[selectedTabViewItemIndex].label
+            }
         }
     }
 }
