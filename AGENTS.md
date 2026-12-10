@@ -12,9 +12,8 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 
 ## Build, Test & Verification
 
-- **SwiftPM build & unit tests** (`ScrobblemaxxCore`, macOS executable, and Swift Testing suite):
+- **SwiftPM unit tests** (`ScrobblemaxxCore` Swift Testing suite):
   ```bash
-  swift build
   swift test
   ```
 - **Xcode Multiplatform Project (`Scrobblemaxx.xcodeproj`)**:
@@ -26,11 +25,17 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
     ```bash
     xcodebuild -project Scrobblemaxx.xcodeproj -scheme "Scrobblemaxx macOS" -destination "platform=macOS" build
     ```
-- **Release macOS `.app` bundle** (default: host architecture; optionally pass `arm64` or `x86_64`):
+- **Release macOS `.app` bundle** (`xcodebuild`, default: universal; optionally pass `arm64` or `x86_64`):
   ```bash
   ./build.sh
   open build/Scrobblemaxx.app
   ```
+- **Installer package** (unsigned `build/Scrobblemaxx-<version>.pkg` installing to `/Applications`; version defaults to `CFBundleShortVersionString`):
+  ```bash
+  ./package.sh [version]
+  ```
+- **CI / Releases**: `.github/workflows/build.yml` runs `package.sh` on `macos-26`; pushing a `v*` tag publishes the `.pkg` as a GitHub Release.
+- **Branding**: App icon is `Resources/AppIcon.icon` (Icon Composer); global accent color is `AccentColor` (macOS crayon Maroon `#800040`) in `Resources/Assets.xcassets`.
 - **Hackintosh / OCLP TCC helper**: `tools/grant-music-access.sh` is an opt-in macOS workaround for systems that never display Automation prompts. Do not run it automatically.
 
 ## Architecture & Source Map

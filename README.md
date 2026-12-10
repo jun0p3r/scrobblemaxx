@@ -1,6 +1,18 @@
-# Scrobblemaxx
+<p align="center">
+  <img src="docs/branding/icon-512.png" width="160" alt="Scrobblemaxx app icon: a music note beside sync arrows on a maroon squircle">
+</p>
 
-A native **macOS & iOS** app that scrobbles your Apple Music listening to **ListenBrainz** (including self-hosted servers like Maloja or Koito) and/or **Last.fm**.
+<h1 align="center">Scrobblemaxx</h1>
+
+<p align="center">
+  A native <b>macOS &amp; iOS</b> app that scrobbles your Apple Music listening to <b>ListenBrainz</b> (including self-hosted servers like Maloja or Koito) and/or <b>Last.fm</b>.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/macOS-13%2B-800040?logo=apple&logoColor=white" alt="macOS 13+">
+  <img src="https://img.shields.io/badge/iOS-16%2B-800040?logo=apple&logoColor=white" alt="iOS 16+">
+  <img src="https://img.shields.io/badge/Swift-5.9-800040?logo=swift&logoColor=white" alt="Swift 5.9">
+</p>
 
 > this project heavily relied on models from anthropic and google!!!!!!!!!!!
 
@@ -15,6 +27,9 @@ A native **macOS & iOS** app that scrobbles your Apple Music listening to **List
 | --- | --- |
 | <img src="docs/screenshots/macos-menu.png" width="360" alt="Scrobblemaxx macOS menu-bar panel showing the now-playing track over blurred album art"> | <img src="docs/screenshots/ios-scan.png" width="240" alt="Scrobblemaxx iOS Scan tab showing All Caught Up after a library scan"> |
 
+## Installing (macOS)
+Download the latest **`Scrobblemaxx-<version>.pkg`** from [Releases](../../releases) and open it to install into Applications (universal: Apple Silicon and Intel). The installer is unsigned, so if macOS blocks it, right-click the `.pkg` and choose **Open**.
+
 ## Building & Running
 
 ### Option 1: Open in Xcode (macOS + iOS)
@@ -22,10 +37,19 @@ Open `Scrobblemaxx.xcodeproj` in Xcode and choose either scheme:
 - **`Scrobblemaxx iOS`** — run on an iOS Simulator or your iPhone/iPad (select your Signing Team in Signing & Capabilities for physical devices).
 - **`Scrobblemaxx macOS`** — run the macOS menu-bar app directly.
 
-### Option 2: Build the macOS `.app` from Terminal
+### Option 2: Build the macOS app or installer from Terminal
+Requires Xcode 26 or later (for the Icon Composer app icon and Liquid Glass).
 ```bash
-./build.sh
+./build.sh              # universal build/Scrobblemaxx.app
 open build/Scrobblemaxx.app
+
+./package.sh            # build/Scrobblemaxx-<version>.pkg
+```
+
+### Publishing a Release
+Push a version tag and GitHub Actions builds the `.pkg` and attaches it to a new GitHub Release:
+```bash
+git tag v1.0 && git push origin v1.0
 ```
 
 ### Run Core Unit Tests
@@ -40,6 +64,10 @@ On first launch (macOS or iOS), the **Setup Assistant** walks you through:
 3. **Apple Music access:**
    - **macOS:** Allow Automation access to Music for exact playback time and artwork.
    - **iOS:** Allow Media & Apple Music access to record your starting play-count baseline (existing library history won’t be flood-scrobbled).
+
+## Branding
+- **App icon:** `Resources/AppIcon.icon` (Icon Composer). Xcode generates the Liquid Glass icon plus fallback images for older macOS and iOS versions. Exported renders are in `docs/branding/`.
+- **Accent color:** Maroon, the macOS color picker crayon (`#800040`), from `AccentColor` in `Resources/Assets.xcassets`. It is set as the global accent color for both apps.
 
 ## Tips
 - **Using both Mac and iPhone:** Because iCloud Music Library syncs play counts across devices, keep **Auto-scrobble on scan** off on iOS if you also run Scrobblemaxx on your Mac so you can uncheck Mac-scrobbled plays in the Scan tab before submitting.
