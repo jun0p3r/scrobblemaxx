@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v5
 
       - name: Build universal installer
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             scripts/package.sh "${GITHUB_REF_NAME#v}"

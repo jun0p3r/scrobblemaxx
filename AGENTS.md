@@ -34,7 +34,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
   ```bash
   scripts/package.sh [version]
   ```
-- **CI / Releases**: `.github/workflows/build.yml` runs `scripts/package.sh` on `macos-26`; pushing a `v*` tag publishes the `.pkg` as a GitHub Release.
+- **CI / Releases**: `.github/workflows/build.yml` runs `scripts/package.sh` on `macos-26`; pushing a `v*` tag publishes the `.pkg` as a GitHub Release. The tag (minus `v`) becomes `MARKETING_VERSION` and the run number becomes `CURRENT_PROJECT_VERSION`; both `Info.plist` files read those build settings.
 - **Branding**: App icon is `Shared/AppIcon.icon` (Icon Composer); global accent color is `AccentColor` (macOS crayon Maroon `#800040`) in `Shared/Assets.xcassets`.
 - **Hackintosh / OCLP TCC helper**: `scripts/grant-music-access.sh` is an opt-in macOS workaround for systems that never display Automation prompts. Do not run it automatically.
 

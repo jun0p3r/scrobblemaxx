@@ -47,9 +47,9 @@ scripts/package.sh      # build/Scrobblemaxx-<version>.pkg
 ```
 
 ### Publishing a Release
-Push a version tag and GitHub Actions builds the `.pkg` and attaches it to a new GitHub Release:
+Push a new version tag and GitHub Actions builds the `.pkg` and attaches it to a new GitHub Release. The tag sets the app version (`v1.1` → 1.1) and the workflow run number sets the build number. Pushes to `main` without a tag only upload the `.pkg` as a workflow artifact.
 ```bash
-git tag v1.0 && git push origin v1.0
+git tag v1.1 && git push origin v1.1
 ```
 
 ### Run Core Unit Tests
