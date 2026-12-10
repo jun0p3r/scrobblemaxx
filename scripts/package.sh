@@ -16,7 +16,9 @@ ROOT="$(mktemp -d)"
 COMPONENTS="$(mktemp -d)/components.plist"
 ditto "$APP" "$ROOT/Scrobblemaxx.app"
 pkgbuild --analyze --root "$ROOT" "$COMPONENTS" >/dev/null
-/usr/libexec/PlistBuddy -c "Add :0:BundleIsRelocatable bool false" "$COMPONENTS"
+# Older pkgbuild versions emit the key; newer ones omit it.
+/usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" "$COMPONENTS" 2>/dev/null \
+    || /usr/libexec/PlistBuddy -c "Add :0:BundleIsRelocatable bool false" "$COMPONENTS"
 
 pkgbuild --root "$ROOT" --component-plist "$COMPONENTS" \
     --install-location /Applications \
