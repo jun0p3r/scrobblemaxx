@@ -1,9 +1,9 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 # Builds build/Scrobblemaxx.app with Xcode (Release, universal arm64 + x86_64).
-# Usage: ./build.sh [arm64|x86_64]   (default: universal)
+# Usage: scripts/build.sh [arm64|x86_64]   (default: universal)
 ARCHS="${1:-arm64 x86_64}"
 
 DERIVED="build/DerivedData"

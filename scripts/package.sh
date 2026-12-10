@@ -1,10 +1,10 @@
 #!/bin/bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 
 # Builds the app, then wraps it in an unsigned installer that installs to /Applications.
-# Usage: ./package.sh [version]   (default: CFBundleShortVersionString from Info.plist)
-./build.sh
+# Usage: scripts/package.sh [version]   (default: CFBundleShortVersionString from macOS/Info.plist)
+scripts/build.sh
 
 APP="build/Scrobblemaxx.app"
 VERSION="${1:-$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")}"

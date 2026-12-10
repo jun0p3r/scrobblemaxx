@@ -22,9 +22,9 @@ jobs:
       - name: Build universal installer
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            ./package.sh "${GITHUB_REF_NAME#v}"
+            scripts/package.sh "${GITHUB_REF_NAME#v}"
           else
-            ./package.sh
+            scripts/package.sh
           fi
           ls -lh build/*.pkg
 

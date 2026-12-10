@@ -40,10 +40,10 @@ Open `Scrobblemaxx.xcodeproj` in Xcode and choose either scheme:
 ### Option 2: Build the macOS app or installer from Terminal
 Requires Xcode 26 or later (for the Icon Composer app icon and Liquid Glass).
 ```bash
-./build.sh              # universal build/Scrobblemaxx.app
+scripts/build.sh        # universal build/Scrobblemaxx.app
 open build/Scrobblemaxx.app
 
-./package.sh            # build/Scrobblemaxx-<version>.pkg
+scripts/package.sh      # build/Scrobblemaxx-<version>.pkg
 ```
 
 ### Publishing a Release
@@ -54,8 +54,19 @@ git tag v1.0 && git push origin v1.0
 
 ### Run Core Unit Tests
 ```bash
-swift test
+swift test --package-path ScrobblemaxxCore
 ```
+
+## Project Layout
+| Path | Contents |
+| --- | --- |
+| `Scrobblemaxx.xcodeproj` | Xcode project with the `Scrobblemaxx macOS` and `Scrobblemaxx iOS` schemes |
+| `ScrobblemaxxCore/` | Swift package shared by both apps (API clients, persistence, play-count diffing) and its unit tests |
+| `macOS/` | Menu-bar app sources and `Info.plist` |
+| `iOS/` | iPhone & iPad app sources and `Info.plist` |
+| `Shared/` | App icon (`AppIcon.icon`) and asset catalog used by both apps |
+| `scripts/` | Build, packaging, and Hackintosh helper scripts |
+| `docs/` | README screenshots and branding renders |
 
 ## Setup
 On first launch (macOS or iOS), the **Setup Assistant** walks you through:
@@ -66,11 +77,11 @@ On first launch (macOS or iOS), the **Setup Assistant** walks you through:
    - **iOS:** Allow Media & Apple Music access to record your starting play-count baseline (existing library history won’t be flood-scrobbled).
 
 ## Branding
-- **App icon:** `Resources/AppIcon.icon` (Icon Composer). Xcode generates the Liquid Glass icon plus fallback images for older macOS and iOS versions. Exported renders are in `docs/branding/`.
-- **Accent color:** Maroon, the macOS color picker crayon (`#800040`), from `AccentColor` in `Resources/Assets.xcassets`. It is set as the global accent color for both apps.
+- **App icon:** `Shared/AppIcon.icon` (Icon Composer). Xcode generates the Liquid Glass icon plus fallback images for older macOS and iOS versions. Exported renders are in `docs/branding/`.
+- **Accent color:** Maroon, the macOS color picker crayon (`#800040`), from `AccentColor` in `Shared/Assets.xcassets`. It is set as the global accent color for both apps.
 
 ## Tips
 - **Using both Mac and iPhone:** Because iCloud Music Library syncs play counts across devices, keep **Auto-scrobble on scan** off on iOS if you also run Scrobblemaxx on your Mac so you can uncheck Mac-scrobbled plays in the Scan tab before submitting.
 - **Short tracks:** There's no 30-second minimum — interludes and skits are scrobbled like any other track (on macOS, once they pass your scrobble point).
 - **Fixing a scrobble:** Edit a pending track before it’s sent, or edit a sent scrobble in History to resend it with the original timestamp and save an automatic correction rule for future plays.
-- **Hackintosh users (macOS):** If the "control Music" Automation prompt never appears, run `tools/grant-music-access.sh` once (Terminal needs Full Disk Access first).
+- **Hackintosh users (macOS):** If the "control Music" Automation prompt never appears, run `scripts/grant-music-access.sh` once (Terminal needs Full Disk Access first).

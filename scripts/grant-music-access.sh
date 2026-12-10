@@ -17,7 +17,7 @@ APP_ID="com.fr.LastfmScrobbler"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-# Code requirements: the app is matched by bundle identifier (build.sh signs it that way),
+# Code requirements: the app is matched by bundle identifier (scripts/build.sh signs it that way),
 # Music by Apple's own designated requirement.
 csreq -r="identifier \"$APP_ID\"" -b "$TMP/client.bin"
 csreq -r='identifier "com.apple.Music" and anchor apple' -b "$TMP/music.bin"

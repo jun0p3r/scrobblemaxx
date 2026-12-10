@@ -5,7 +5,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 ## Project Overview
 
 - **Platforms & Toolchain**:
-  - **Shared Core (`ScrobblemaxxCore`)**: Pure Swift Package library (`Package.swift`, Swift 5.9+) targeting **macOS 13.0+** and **iOS 16.0+**.
+  - **Shared Core (`ScrobblemaxxCore`)**: Pure Swift Package library (`ScrobblemaxxCore/Package.swift`, Swift 5.9+) targeting **macOS 13.0+** and **iOS 16.0+**.
   - **macOS App (`Scrobblemaxx macOS`)**: Menu-bar-only agent app (`LSUIElement = true`) targeting **macOS 13.0+** with progressive enhancement for **macOS 26 Liquid Glass** (`#available(macOS 26, *)`).
   - **iOS App (`Scrobblemaxx iOS`)**: Native iPhone & iPad app targeting **iOS 16.0+** with **iOS 26 Liquid Glass** (`#available(iOS 26, *)`), using Apple Music library play-count comparison (`MPMediaQuery`) + `BGAppRefreshTask`.
 - **Dependencies**: Zero third-party packages; Apple system frameworks only (`SwiftUI`, `AppKit` / `UIKit`, `Foundation`, `CryptoKit`, `Security`, `ServiceManagement`, `CoreServices`, `MediaPlayer`, `BackgroundTasks`, `os`).
@@ -14,7 +14,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 
 - **SwiftPM unit tests** (`ScrobblemaxxCore` Swift Testing suite):
   ```bash
-  swift test
+  swift test --package-path ScrobblemaxxCore
   ```
 - **Xcode Multiplatform Project (`Scrobblemaxx.xcodeproj`)**:
   - **iOS Simulator**:
@@ -27,20 +27,20 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
     ```
 - **Release macOS `.app` bundle** (`xcodebuild`, default: universal; optionally pass `arm64` or `x86_64`):
   ```bash
-  ./build.sh
+  scripts/build.sh
   open build/Scrobblemaxx.app
   ```
 - **Installer package** (unsigned `build/Scrobblemaxx-<version>.pkg` installing to `/Applications`; version defaults to `CFBundleShortVersionString`):
   ```bash
-  ./package.sh [version]
+  scripts/package.sh [version]
   ```
-- **CI / Releases**: `.github/workflows/build.yml` runs `package.sh` on `macos-26`; pushing a `v*` tag publishes the `.pkg` as a GitHub Release.
-- **Branding**: App icon is `Resources/AppIcon.icon` (Icon Composer); global accent color is `AccentColor` (macOS crayon Maroon `#800040`) in `Resources/Assets.xcassets`.
-- **Hackintosh / OCLP TCC helper**: `tools/grant-music-access.sh` is an opt-in macOS workaround for systems that never display Automation prompts. Do not run it automatically.
+- **CI / Releases**: `.github/workflows/build.yml` runs `scripts/package.sh` on `macos-26`; pushing a `v*` tag publishes the `.pkg` as a GitHub Release.
+- **Branding**: App icon is `Shared/AppIcon.icon` (Icon Composer); global accent color is `AccentColor` (macOS crayon Maroon `#800040`) in `Shared/Assets.xcassets`.
+- **Hackintosh / OCLP TCC helper**: `scripts/grant-music-access.sh` is an opt-in macOS workaround for systems that never display Automation prompts. Do not run it automatically.
 
 ## Architecture & Source Map
 
-### Shared Core (`Sources/ScrobblemaxxCore/`)
+### Shared Core (`ScrobblemaxxCore/Sources/ScrobblemaxxCore/`)
 
 | File | Responsibility |
 | --- | --- |
@@ -52,7 +52,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 | `PlayCountDiffEngine.swift` | Pure, unit-tested play-count comparison engine for iOS: baseline creation, delta detection (with anomaly capping; no minimum track length), backward timestamp spacing for repeat plays, correction application, and baseline merging. |
 | `ScrobbleCoordinator.swift` | Shared `@MainActor ObservableObject` managing auth, dual-service submission, offline queueing, history, saved corrections, and onboarding state. |
 
-### macOS Menu-Bar App (`Sources/Scrobblemaxx/`)
+### macOS Menu-Bar App (`macOS/`)
 
 | File | Responsibility |
 | --- | --- |
@@ -67,7 +67,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 | `OnboardingView.swift` | First-run macOS OOBE Setup Assistant (Welcome, Accounts, Apple Music Access, Ready). |
 | `EditScrobbleView.swift` | Grouped-form dialog for editing current or historical track tags and saving persistent correction rules. |
 
-### iOS App (`Sources/ScrobblemaxxIOS/`)
+### iOS App (`iOS/`)
 
 | File | Responsibility |
 | --- | --- |
@@ -80,7 +80,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 | `OnboardingSheet.swift` | First-run iOS OOBE sheet (Welcome, Accounts, Apple Music Library Access + Baseline, Scan Mode). |
 | `Info.plist` | Declares `NSAppleMusicUsageDescription`, `UIBackgroundModes` (`fetch`), and `BGTaskSchedulerPermittedIdentifiers`. |
 
-### Unit Tests (`Tests/ScrobblemaxxCoreTests/`)
+### Unit Tests (`ScrobblemaxxCore/Tests/ScrobblemaxxCoreTests/`)
 
 | File | Responsibility |
 | --- | --- |
@@ -89,7 +89,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 ## Critical Invariants & Constraints
 
 1. **Preserve legacy identifiers and data paths**:
-   - Bundle ID is `com.fr.LastfmScrobbler` across `Info.plist`, `Sources/ScrobblemaxxIOS/Info.plist`, `Scrobblemaxx.xcodeproj`, `build.sh`, `Keychain.swift`, and `MusicBridge.swift`.
+   - Bundle ID is `com.fr.LastfmScrobbler` across `macOS/Info.plist`, `iOS/Info.plist`, `Scrobblemaxx.xcodeproj`, `scripts/build.sh`, `Keychain.swift`, and `MusicBridge.swift`.
    - Persistent files (`queue.json`, `history.json`, `corrections.json`, `playcount_snapshot.json`, `Artwork/`) live under `Application Support/LastfmScrobbler/`.
    - Do **not** rename these identifiers or directories; existing user Keychain items, TCC permissions, history, and corrections depend on them.
 2. **Never launch Music.app implicitly on macOS**:
