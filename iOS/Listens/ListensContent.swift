@@ -29,9 +29,15 @@ struct ListensContent: View {
             }
         } else {
             List {
-                ForEach(model.visibleEntries) { entry in
-                    ListenRow(entry: entry, layout: layout, model: model, onEdit: onEdit)
-                        .task { await loadMoreIfLast(entry) }
+                ForEach(ListenDay.group(model.visibleEntries)) { day in
+                    Section {
+                        ForEach(day.entries) { entry in
+                            ListenRow(entry: entry, layout: layout, model: model, onEdit: onEdit)
+                                .task { await loadMoreIfLast(entry) }
+                        }
+                    } header: {
+                        ListenDayHeader(day: day)
+                    }
                 }
                 if model.isLoading {
                     ProgressView()

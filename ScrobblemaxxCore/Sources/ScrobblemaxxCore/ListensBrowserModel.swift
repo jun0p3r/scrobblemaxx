@@ -91,6 +91,11 @@ public final class ListensBrowserModel: ObservableObject {
         return client.isOfficialServer ? "ListenBrainz.org" : (client.baseURL.host ?? "ListenBrainz")
     }
 
+    /// Whether the list is sorted by time, so it can be split into days.
+    public var isSortedByTime: Bool {
+        sortOrder.first?.keyPath == \ListenEntry.timestamp
+    }
+
     public var isFiltered: Bool {
         !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || filter != .all
     }
