@@ -55,7 +55,7 @@ public struct ListenBrainzClient: Sendable {
     public static let tokenSettingsURL = URL(string: "https://listenbrainz.org/settings/")
 
     /// ListenBrainz requires a descriptive User-Agent identifying the client and contact URL.
-    private static let userAgent = "Scrobblemaxx/1.0 ( https://github.com/jun0p3r/scrobblemaxx )"
+    static let userAgent = "Scrobblemaxx/1.0 ( https://github.com/jun0p3r/scrobblemaxx )"
     private static let clientVersion = "1.0"
 
     public static var defaultEndpoint: URL {
@@ -166,15 +166,27 @@ public struct ListenBrainzClient: Sendable {
     }
 
     func perform(_ request: URLRequest) async throws -> [String: Any] {
+        guard let json = try await performJSON(request) as? [String: Any] else {
+            throw ListenBrainzError.badResponse
+        }
+        return json
+    }
+
+    /// Sends a request and returns the decoded JSON, or `nil` for `204 No Content`
+    /// (ListenBrainz's answer when stats haven't been calculated yet).
+    func performJSON(_ request: URLRequest) async throws -> Any? {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw ListenBrainzError.badResponse
         }
 
-        let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
-        let serverMessage = (json?["error"] as? String) ?? (json?["message"] as? String) ?? ""
+        let json = try? JSONSerialization.jsonObject(with: data)
+        let object = json as? [String: Any]
+        let serverMessage = (object?["error"] as? String) ?? (object?["message"] as? String) ?? ""
 
         switch http.statusCode {
+        case 204:
+            return nil
         case 200..<300:
             guard let json else { throw ListenBrainzError.badResponse }
             return json
@@ -187,6 +199,23 @@ public struct ListenBrainzClient: Sendable {
         default:
             throw ListenBrainzError.http(status: http.statusCode, message: serverMessage)
         }
+    }
+
+    func makeRequest(path: String, method: String, query: [URLQueryItem]) throws -> URLRequest {
+        var request = try makeRequest(path: path, method: method)
+        guard let url = request.url, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            throw ListenBrainzError.invalidURL
+        }
+        comps.queryItems = query.isEmpty ? nil : query
+        guard let withQuery = comps.url else { throw ListenBrainzError.invalidURL }
+        request.url = withQuery
+        return request
+    }
+
+    static func pathEscaped(_ component: String) -> String {
+        var allowed = CharacterSet.urlPathAllowed
+        allowed.remove(charactersIn: "/")
+        return component.addingPercentEncoding(withAllowedCharacters: allowed) ?? component
     }
 
     // MARK: Auth

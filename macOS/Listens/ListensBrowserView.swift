@@ -31,7 +31,8 @@ struct ListensBrowserView: View {
             case .listens, nil:
                 ListensPane(model: model, viewMode: viewMode, onEdit: edit)
             case .some(let other):
-                PlaceholderPane(page: other, profileURL: engine.listenBrainzProfileURL)
+                PageRouter(page: other, session: model.coordinator.listenBrainzSession)
+                    .id(other)
             }
         }
         .navigationTitle(page?.title ?? "Listens")

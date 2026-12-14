@@ -49,7 +49,6 @@
 		AA000000000000000000011B /* ListensTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011A /* ListensTable.swift */; };
 		AA000000000000000000011D /* ListensViewMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011C /* ListensViewMode.swift */; };
 		AA000000000000000000011F /* ListensWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011E /* ListensWindow.swift */; };
-		AA0000000000000000000121 /* PlaceholderPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000120 /* PlaceholderPane.swift */; };
 		AA0000000000000000000123 /* ScrobbledMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000122 /* ScrobbledMark.swift */; };
 		AA0000000000000000000125 /* SidebarCountedLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000124 /* SidebarCountedLabel.swift */; };
 		AA0000000000000000000127 /* AddListenSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000126 /* AddListenSheet.swift */; };
@@ -66,6 +65,42 @@
 		AA000000000000000000013D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000013C /* AppDelegate.swift */; };
 		AA000000000000000000013F /* MenuBarLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000013E /* MenuBarLabel.swift */; };
 		AA0000000000000000000141 /* FooterCircleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000140 /* FooterCircleButton.swift */; };
+		AA0000000000000000000201 /* AsyncContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000200 /* AsyncContent.swift */; };
+		AA0000000000000000000203 /* ConnectListenBrainzPrompt.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000202 /* ConnectListenBrainzPrompt.swift */; };
+		AA0000000000000000000205 /* CoverArtCollagePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000204 /* CoverArtCollagePage.swift */; };
+		AA0000000000000000000207 /* CoverArtImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000206 /* CoverArtImage.swift */; };
+		AA0000000000000000000209 /* FeedActivityPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000208 /* FeedActivityPage.swift */; };
+		AA000000000000000000020B /* FeedEventRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020A /* FeedEventRow.swift */; };
+		AA000000000000000000020D /* FreshReleasesPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020C /* FreshReleasesPage.swift */; };
+		AA000000000000000000020F /* GenreRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000020E /* GenreRow.swift */; };
+		AA0000000000000000000211 /* HuesoundPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000210 /* HuesoundPage.swift */; };
+		AA0000000000000000000213 /* LinkListensPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000212 /* LinkListensPage.swift */; };
+		AA0000000000000000000215 /* ListeningActivityCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000214 /* ListeningActivityCard.swift */; };
+		AA0000000000000000000217 /* MusicNeighborhoodPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000216 /* MusicNeighborhoodPage.swift */; };
+		AA0000000000000000000219 /* PageHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000218 /* PageHeader.swift */; };
+		AA000000000000000000021B /* PageMessage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000021A /* PageMessage.swift */; };
+		AA000000000000000000021D /* PageRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000021C /* PageRouter.swift */; };
+		AA000000000000000000021F /* PlaylistDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000021E /* PlaylistDetailView.swift */; };
+		AA0000000000000000000221 /* PlaylistRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000220 /* PlaylistRow.swift */; };
+		AA0000000000000000000223 /* PlaylistTrackRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000222 /* PlaylistTrackRow.swift */; };
+		AA0000000000000000000225 /* PlaylistsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000224 /* PlaylistsPage.swift */; };
+		AA0000000000000000000227 /* RankedRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000226 /* RankedRow.swift */; };
+		AA0000000000000000000229 /* ReleaseTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000228 /* ReleaseTile.swift */; };
+		AA000000000000000000022B /* SimilarArtistsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000022A /* SimilarArtistsList.swift */; };
+		AA000000000000000000022D /* SimilarUsersPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000022C /* SimilarUsersPage.swift */; };
+		AA000000000000000000022F /* StatTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000022E /* StatTile.swift */; };
+		AA0000000000000000000231 /* StatsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000230 /* StatsCard.swift */; };
+		AA0000000000000000000233 /* StatsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000232 /* StatsPage.swift */; };
+		AA0000000000000000000235 /* TastePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000234 /* TastePage.swift */; };
+		AA0000000000000000000237 /* TasteRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000236 /* TasteRow.swift */; };
+		AA0000000000000000000239 /* TopAlbumsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000238 /* TopAlbumsCard.swift */; };
+		AA000000000000000000023B /* TopArtistsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000023A /* TopArtistsCard.swift */; };
+		AA000000000000000000023D /* TopTracksCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000023C /* TopTracksCard.swift */; };
+		AA000000000000000000023F /* UnlinkedListenRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000023E /* UnlinkedListenRow.swift */; };
+		AA0000000000000000000241 /* UserListPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000240 /* UserListPage.swift */; };
+		AA0000000000000000000243 /* UserRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000242 /* UserRow.swift */; };
+		AA0000000000000000000245 /* YearInMusicPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000244 /* YearInMusicPage.swift */; };
+		AA0000000000000000000247 /* YearInMusicReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000246 /* YearInMusicReport.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -111,7 +146,6 @@
 		AA000000000000000000011A /* ListensTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensTable.swift; sourceTree = "<group>"; };
 		AA000000000000000000011C /* ListensViewMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensViewMode.swift; sourceTree = "<group>"; };
 		AA000000000000000000011E /* ListensWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensWindow.swift; sourceTree = "<group>"; };
-		AA0000000000000000000120 /* PlaceholderPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderPane.swift; sourceTree = "<group>"; };
 		AA0000000000000000000122 /* ScrobbledMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbledMark.swift; sourceTree = "<group>"; };
 		AA0000000000000000000124 /* SidebarCountedLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarCountedLabel.swift; sourceTree = "<group>"; };
 		AA0000000000000000000126 /* AddListenSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddListenSheet.swift; sourceTree = "<group>"; };
@@ -128,6 +162,42 @@
 		AA000000000000000000013C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AA000000000000000000013E /* MenuBarLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarLabel.swift; sourceTree = "<group>"; };
 		AA0000000000000000000140 /* FooterCircleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FooterCircleButton.swift; sourceTree = "<group>"; };
+		AA0000000000000000000200 /* AsyncContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncContent.swift; sourceTree = "<group>"; };
+		AA0000000000000000000202 /* ConnectListenBrainzPrompt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectListenBrainzPrompt.swift; sourceTree = "<group>"; };
+		AA0000000000000000000204 /* CoverArtCollagePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverArtCollagePage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000206 /* CoverArtImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverArtImage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000208 /* FeedActivityPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedActivityPage.swift; sourceTree = "<group>"; };
+		AA000000000000000000020A /* FeedEventRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedEventRow.swift; sourceTree = "<group>"; };
+		AA000000000000000000020C /* FreshReleasesPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreshReleasesPage.swift; sourceTree = "<group>"; };
+		AA000000000000000000020E /* GenreRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenreRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000210 /* HuesoundPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HuesoundPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000212 /* LinkListensPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkListensPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000214 /* ListeningActivityCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningActivityCard.swift; sourceTree = "<group>"; };
+		AA0000000000000000000216 /* MusicNeighborhoodPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicNeighborhoodPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000218 /* PageHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageHeader.swift; sourceTree = "<group>"; };
+		AA000000000000000000021A /* PageMessage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageMessage.swift; sourceTree = "<group>"; };
+		AA000000000000000000021C /* PageRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageRouter.swift; sourceTree = "<group>"; };
+		AA000000000000000000021E /* PlaylistDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistDetailView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000220 /* PlaylistRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000222 /* PlaylistTrackRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistTrackRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000224 /* PlaylistsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistsPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000226 /* RankedRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankedRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000228 /* ReleaseTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseTile.swift; sourceTree = "<group>"; };
+		AA000000000000000000022A /* SimilarArtistsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarArtistsList.swift; sourceTree = "<group>"; };
+		AA000000000000000000022C /* SimilarUsersPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SimilarUsersPage.swift; sourceTree = "<group>"; };
+		AA000000000000000000022E /* StatTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatTile.swift; sourceTree = "<group>"; };
+		AA0000000000000000000230 /* StatsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsCard.swift; sourceTree = "<group>"; };
+		AA0000000000000000000232 /* StatsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000234 /* TastePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TastePage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000236 /* TasteRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasteRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000238 /* TopAlbumsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopAlbumsCard.swift; sourceTree = "<group>"; };
+		AA000000000000000000023A /* TopArtistsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopArtistsCard.swift; sourceTree = "<group>"; };
+		AA000000000000000000023C /* TopTracksCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopTracksCard.swift; sourceTree = "<group>"; };
+		AA000000000000000000023E /* UnlinkedListenRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnlinkedListenRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000240 /* UserListPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserListPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000242 /* UserRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000244 /* YearInMusicPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInMusicPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000246 /* YearInMusicReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInMusicReport.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -228,6 +298,7 @@
 		AA0000000000000000000142 /* Listens */ = {
 			isa = PBXGroup;
 			children = (
+				AA0000000000000000000248 /* Pages */,
 				AA00000000000000000000F0 /* ListensBrowserView.swift */,
 				AA0000000000000000000100 /* AddListenView.swift */,
 				AA0000000000000000000102 /* ArtworkThumb.swift */,
@@ -245,7 +316,6 @@
 				AA000000000000000000011A /* ListensTable.swift */,
 				AA000000000000000000011C /* ListensViewMode.swift */,
 				AA000000000000000000011E /* ListensWindow.swift */,
-				AA0000000000000000000120 /* PlaceholderPane.swift */,
 				AA0000000000000000000122 /* ScrobbledMark.swift */,
 				AA0000000000000000000124 /* SidebarCountedLabel.swift */,
 			);
@@ -269,6 +339,49 @@
 				AA000000000000000000013A /* StatusGlyph.swift */,
 			);
 			path = Listens;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000248 /* Pages */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000200 /* AsyncContent.swift */,
+				AA0000000000000000000202 /* ConnectListenBrainzPrompt.swift */,
+				AA0000000000000000000204 /* CoverArtCollagePage.swift */,
+				AA0000000000000000000206 /* CoverArtImage.swift */,
+				AA0000000000000000000208 /* FeedActivityPage.swift */,
+				AA000000000000000000020A /* FeedEventRow.swift */,
+				AA000000000000000000020C /* FreshReleasesPage.swift */,
+				AA000000000000000000020E /* GenreRow.swift */,
+				AA0000000000000000000210 /* HuesoundPage.swift */,
+				AA0000000000000000000212 /* LinkListensPage.swift */,
+				AA0000000000000000000214 /* ListeningActivityCard.swift */,
+				AA0000000000000000000216 /* MusicNeighborhoodPage.swift */,
+				AA0000000000000000000218 /* PageHeader.swift */,
+				AA000000000000000000021A /* PageMessage.swift */,
+				AA000000000000000000021C /* PageRouter.swift */,
+				AA000000000000000000021E /* PlaylistDetailView.swift */,
+				AA0000000000000000000220 /* PlaylistRow.swift */,
+				AA0000000000000000000222 /* PlaylistTrackRow.swift */,
+				AA0000000000000000000224 /* PlaylistsPage.swift */,
+				AA0000000000000000000226 /* RankedRow.swift */,
+				AA0000000000000000000228 /* ReleaseTile.swift */,
+				AA000000000000000000022A /* SimilarArtistsList.swift */,
+				AA000000000000000000022C /* SimilarUsersPage.swift */,
+				AA000000000000000000022E /* StatTile.swift */,
+				AA0000000000000000000230 /* StatsCard.swift */,
+				AA0000000000000000000232 /* StatsPage.swift */,
+				AA0000000000000000000234 /* TastePage.swift */,
+				AA0000000000000000000236 /* TasteRow.swift */,
+				AA0000000000000000000238 /* TopAlbumsCard.swift */,
+				AA000000000000000000023A /* TopArtistsCard.swift */,
+				AA000000000000000000023C /* TopTracksCard.swift */,
+				AA000000000000000000023E /* UnlinkedListenRow.swift */,
+				AA0000000000000000000240 /* UserListPage.swift */,
+				AA0000000000000000000242 /* UserRow.swift */,
+				AA0000000000000000000244 /* YearInMusicPage.swift */,
+				AA0000000000000000000246 /* YearInMusicReport.swift */,
+			);
+			path = Pages;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -403,12 +516,47 @@
 				AA0000000000000000000075 /* ArtworkProvider.swift in Sources */,
 				AA0000000000000000000077 /* EditScrobbleView.swift in Sources */,
 				AA0000000000000000000079 /* MenuView.swift in Sources */,
+				AA0000000000000000000247 /* YearInMusicReport.swift in Sources */,
+				AA0000000000000000000245 /* YearInMusicPage.swift in Sources */,
+				AA0000000000000000000243 /* UserRow.swift in Sources */,
+				AA0000000000000000000241 /* UserListPage.swift in Sources */,
+				AA000000000000000000023F /* UnlinkedListenRow.swift in Sources */,
+				AA000000000000000000023D /* TopTracksCard.swift in Sources */,
+				AA000000000000000000023B /* TopArtistsCard.swift in Sources */,
+				AA0000000000000000000239 /* TopAlbumsCard.swift in Sources */,
+				AA0000000000000000000237 /* TasteRow.swift in Sources */,
+				AA0000000000000000000235 /* TastePage.swift in Sources */,
+				AA0000000000000000000233 /* StatsPage.swift in Sources */,
+				AA0000000000000000000231 /* StatsCard.swift in Sources */,
+				AA000000000000000000022F /* StatTile.swift in Sources */,
+				AA000000000000000000022D /* SimilarUsersPage.swift in Sources */,
+				AA000000000000000000022B /* SimilarArtistsList.swift in Sources */,
+				AA0000000000000000000229 /* ReleaseTile.swift in Sources */,
+				AA0000000000000000000227 /* RankedRow.swift in Sources */,
+				AA0000000000000000000225 /* PlaylistsPage.swift in Sources */,
+				AA0000000000000000000223 /* PlaylistTrackRow.swift in Sources */,
+				AA0000000000000000000221 /* PlaylistRow.swift in Sources */,
+				AA000000000000000000021F /* PlaylistDetailView.swift in Sources */,
+				AA000000000000000000021D /* PageRouter.swift in Sources */,
+				AA000000000000000000021B /* PageMessage.swift in Sources */,
+				AA0000000000000000000219 /* PageHeader.swift in Sources */,
+				AA0000000000000000000217 /* MusicNeighborhoodPage.swift in Sources */,
+				AA0000000000000000000215 /* ListeningActivityCard.swift in Sources */,
+				AA0000000000000000000213 /* LinkListensPage.swift in Sources */,
+				AA0000000000000000000211 /* HuesoundPage.swift in Sources */,
+				AA000000000000000000020F /* GenreRow.swift in Sources */,
+				AA000000000000000000020D /* FreshReleasesPage.swift in Sources */,
+				AA000000000000000000020B /* FeedEventRow.swift in Sources */,
+				AA0000000000000000000209 /* FeedActivityPage.swift in Sources */,
+				AA0000000000000000000207 /* CoverArtImage.swift in Sources */,
+				AA0000000000000000000205 /* CoverArtCollagePage.swift in Sources */,
+				AA0000000000000000000203 /* ConnectListenBrainzPrompt.swift in Sources */,
+				AA0000000000000000000201 /* AsyncContent.swift in Sources */,
 				AA0000000000000000000141 /* FooterCircleButton.swift in Sources */,
 				AA000000000000000000013F /* MenuBarLabel.swift in Sources */,
 				AA000000000000000000013D /* AppDelegate.swift in Sources */,
 				AA0000000000000000000125 /* SidebarCountedLabel.swift in Sources */,
 				AA0000000000000000000123 /* ScrobbledMark.swift in Sources */,
-				AA0000000000000000000121 /* PlaceholderPane.swift in Sources */,
 				AA000000000000000000011F /* ListensWindow.swift in Sources */,
 				AA000000000000000000011D /* ListensViewMode.swift in Sources */,
 				AA000000000000000000011B /* ListensTable.swift in Sources */,

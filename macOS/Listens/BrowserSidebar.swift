@@ -24,9 +24,8 @@ struct BrowserSidebar: View {
                 }
 
                 DisclosureGroup(isExpanded: $feedExpanded) {
-                    ForEach(BrowserPage.feedPages, id: \.self) { name in
-                        Label(name, systemImage: BrowserPage.feed(name).symbol)
-                            .tag(Optional(BrowserPage.feed(name)))
+                    ForEach(BrowserPage.feedPages, id: \.self) { page in
+                        Label(page.title, systemImage: page.symbol).tag(Optional(page))
                     }
                 } label: {
                     SidebarCountedLabel(title: "Feed", symbol: "dot.radiowaves.left.and.right",
@@ -34,9 +33,8 @@ struct BrowserSidebar: View {
                 }
 
                 DisclosureGroup(isExpanded: $exploreExpanded) {
-                    ForEach(BrowserPage.explorePages, id: \.self) { name in
-                        Label(name, systemImage: BrowserPage.explore(name).symbol)
-                            .tag(Optional(BrowserPage.explore(name)))
+                    ForEach(BrowserPage.explorePages, id: \.self) { page in
+                        Label(page.title, systemImage: page.symbol).tag(Optional(page))
                     }
                 } label: {
                     SidebarCountedLabel(title: "Explore", symbol: "safari",

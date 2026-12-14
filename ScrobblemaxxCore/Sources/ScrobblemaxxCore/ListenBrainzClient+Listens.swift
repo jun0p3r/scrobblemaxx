@@ -25,10 +25,17 @@ extension ListenBrainzClient {
 
     /// Loves, hates, or clears feedback for a recording.
     public func submitFeedback(_ feedback: ListenFeedback, recordingMSID: String) async throws {
-        let body = try JSONSerialization.data(withJSONObject: [
-            "recording_msid": recordingMSID,
-            "score": feedback.rawValue,
-        ])
+        try await submitFeedback(["recording_msid": recordingMSID, "score": feedback.rawValue])
+    }
+
+    /// Loves, hates, or clears feedback for a MusicBrainz recording (used by Taste, where
+    /// matched listens have an MBID but may have no MSID).
+    public func submitFeedback(_ feedback: ListenFeedback, recordingMBID: String) async throws {
+        try await submitFeedback(["recording_mbid": recordingMBID, "score": feedback.rawValue])
+    }
+
+    private func submitFeedback(_ payload: [String: Any]) async throws {
+        let body = try JSONSerialization.data(withJSONObject: payload)
         let request = try makeRequest(path: "/1/feedback/recording-feedback", method: "POST", body: body)
         _ = try await perform(request)
     }
@@ -52,22 +59,5 @@ extension ListenBrainzClient {
             result[msid] = value
         }
         return result
-    }
-
-    private func makeRequest(path: String, method: String, query: [URLQueryItem]) throws -> URLRequest {
-        var request = try makeRequest(path: path, method: method)
-        guard let url = request.url, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
-            throw ListenBrainzError.invalidURL
-        }
-        comps.queryItems = query
-        guard let withQuery = comps.url else { throw ListenBrainzError.invalidURL }
-        request.url = withQuery
-        return request
-    }
-
-    private static func pathEscaped(_ component: String) -> String {
-        var allowed = CharacterSet.urlPathAllowed
-        allowed.remove(charactersIn: "/")
-        return component.addingPercentEncoding(withAllowedCharacters: allowed) ?? component
     }
 }
