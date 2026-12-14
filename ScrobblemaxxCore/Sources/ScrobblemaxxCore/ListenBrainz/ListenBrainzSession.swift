@@ -22,4 +22,10 @@ extension ScrobbleCoordinator {
         guard let client = listenBrainzClient, let username = credentials.listenBrainzUsername else { return nil }
         return ListenBrainzSession(client: client, username: username)
     }
+
+    /// Changes whenever the connected ListenBrainz account or server changes. Views use it to
+    /// throw away pages cached for the previous account.
+    public var listenBrainzAccountID: String {
+        "\(credentials.listenBrainzURL)|\(credentials.listenBrainzUsername ?? "")|\(credentials.isListenBrainzLoggedIn)"
+    }
 }

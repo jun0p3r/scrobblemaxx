@@ -30,6 +30,10 @@ struct BrowseView: View {
             }
         }
         .environment(\.pageDataCache, cache)
+        .onChange(of: coordinator.listenBrainzAccountID) {
+            // Pages cached for the previous account must not be shown for the new one.
+            reload()
+        }
     }
 
     /// Drops cached pages and rebuilds the page on screen so it fetches again.

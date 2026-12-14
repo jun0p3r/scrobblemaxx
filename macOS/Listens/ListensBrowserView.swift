@@ -82,6 +82,11 @@ struct ListensBrowserView: View {
         }
         .errorAlert("Couldn't Update \(model.sourceName)", message: $model.alertMessage)
         .task { await model.reload() }
+        .onChange(of: model.coordinator.listenBrainzAccountID) { _ in
+            // Pages cached for the previous account must not be shown for the new one.
+            cache.removeAll()
+            reloadToken += 1
+        }
         .onChange(of: selection) { newValue in
             followSelection(newValue)
         }

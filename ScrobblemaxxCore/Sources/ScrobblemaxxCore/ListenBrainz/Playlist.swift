@@ -7,9 +7,25 @@ public struct Playlist: Decodable, Hashable, Identifiable, Sendable {
     public var creator: String
     public var date: String
     public var annotation: String?
+    /// Empty in list responses; filled in by `ListenBrainzClient.playlist(mbid:)`.
     public var track: [PlaylistTrack]
 
     public var id: String { identifier }
+
+    private enum CodingKeys: String, CodingKey {
+        case title, identifier, creator, date, annotation, track
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        title = try container.decode(String.self, forKey: .title)
+        identifier = try container.decode(String.self, forKey: .identifier)
+        creator = try container.decode(String.self, forKey: .creator)
+        date = try container.decode(String.self, forKey: .date)
+        annotation = try container.decodeIfPresent(String.self, forKey: .annotation)
+        // List endpoints can leave the tracks out entirely.
+        track = try container.decodeIfPresent([PlaylistTrack].self, forKey: .track) ?? []
+    }
 
     /// The playlist's MBID, the last path component of `identifier`.
     public var mbid: String { URL(string: identifier)?.lastPathComponent ?? identifier }

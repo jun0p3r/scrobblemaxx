@@ -51,6 +51,24 @@ public final class ListensBrowserModel: ObservableObject {
         coordinator.$history
             .sink { [weak self] history in self?.rebuildEntries(history: history) }
             .store(in: &subscriptions)
+        // When the ListenBrainz account or server changes, drop the old account's listens and
+        // load the new one's, so another account's data never stays on screen.
+        coordinator.$credentials
+            .map { "\($0.listenBrainzURL)|\($0.listenBrainzUsername ?? "")|\($0.isListenBrainzLoggedIn)" }
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] _ in self?.accountDidChange() }
+            .store(in: &subscriptions)
+    }
+
+    private func accountDidChange() {
+        guard !isSample else { return }
+        remote = []
+        feedback = [:]
+        serverCount = nil
+        errorMessage = nil
+        reachedEnd = false
+        Task { await reload() }
     }
 
     public var isRemoteAvailable: Bool {

@@ -39,6 +39,16 @@ struct ListenBrainzModelTests {
         #expect(playlist.track.map(\.id) == ["https://musicbrainz.org/recording/abc", "https://musicbrainz.org/recording/def"])
     }
 
+    @Test("Playlist summary without a track list")
+    func playlistSummary() throws {
+        let playlist = try decode(Playlist.self, """
+        {"title": "Weekly Jams", "identifier": "https://listenbrainz.org/playlist/abc/",
+         "creator": "listenbrainz", "date": "2026-12-07T00:00:00.000000+00:00"}
+        """)
+        #expect(playlist.track.isEmpty)
+        #expect(playlist.mbid == "abc")
+    }
+
     @Test("Loved recording with track metadata")
     func feedback() throws {
         let item = try decode(RecordingFeedback.self, """

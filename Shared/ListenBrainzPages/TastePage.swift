@@ -4,6 +4,7 @@ import SwiftUI
 /// Recordings you've loved or hated, with a way to take the feedback back.
 struct TastePage: View {
     let session: ListenBrainzSession
+    @Environment(\.pageDataCache) private var cache
     @State private var score: ListenFeedback = .love
     @State private var refresh = 0
     @State private var actionError: String?
@@ -43,6 +44,9 @@ struct TastePage: View {
                 } else if let msid = item.recordingMsid {
                     try await session.client.submitFeedback(.none, recordingMSID: msid)
                 }
+                // Drop every cached Taste list, not just the visible one: `refresh` starts over
+                // at 0 when the page is rebuilt, which would otherwise bring back the old list.
+                cache?.removeAll(prefix: "taste.")
                 refresh += 1
             } catch {
                 actionError = error.localizedDescription

@@ -252,6 +252,17 @@ struct ListensQueryTests {
         #expect(merged[1].feedback == .love)
     }
 
+    @Test("Keeps repeated server listens and gives each its own id")
+    func mergeKeepsServerRepeats() {
+        let remote = [
+            RemoteListen(listenedAt: 200, track: glass, recordingMSID: "m1"),
+            RemoteListen(listenedAt: 200, track: glass, recordingMSID: "m1"),
+        ]
+        let merged = ListensQuery.merge(remote: remote, history: [])
+        #expect(merged.count == 2)
+        #expect(Set(merged.map(\.id)).count == 2)
+    }
+
     @Test("Filters by status and searches title, artist, and album")
     func filterAndSearch() {
         let entries = ListensQuery.merge(

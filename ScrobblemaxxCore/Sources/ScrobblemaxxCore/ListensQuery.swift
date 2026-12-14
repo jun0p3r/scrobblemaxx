@@ -2,16 +2,21 @@ import Foundation
 
 /// Pure merge/filter logic for the Listens browser, kept separate for unit testing.
 public enum ListensQuery {
-    /// Merges server listens with local history, newest first. A local item is dropped when the
-    /// server already has a listen with the same timestamp and title.
+    /// Merges server listens with local history, newest first. Every server listen is kept, even
+    /// repeats with the same time and title (imports can create those). A local item is dropped
+    /// when the server already has a listen with the same time, artist, and title, since that
+    /// means the scrobble already arrived.
     public static func merge(remote: [RemoteListen], history: [HistoryItem], feedback: [String: ListenFeedback] = [:]) -> [ListenEntry] {
-        var seen = Set<String>()
+        var onServer = Set<String>()
+        var idCounts: [String: Int] = [:]
         var entries: [ListenEntry] = []
         for listen in remote {
-            let key = dedupeKey(listen.listenedAt, listen.track.title)
-            guard seen.insert(key).inserted else { continue }
+            onServer.insert(dedupeKey(listen.listenedAt, listen.track))
+            // Exact duplicates share `listen.id`; number repeats so every row has its own id.
+            let occurrence = idCounts[listen.id, default: 0]
+            idCounts[listen.id] = occurrence + 1
             entries.append(ListenEntry(
-                id: "lb-\(listen.listenedAt)-\(listen.recordingMSID ?? listen.track.title)",
+                id: occurrence == 0 ? "lb-\(listen.id)" : "lb-\(listen.id)#\(occurrence)",
                 track: listen.track,
                 timestamp: listen.listenedAt,
                 source: .remote,
@@ -20,9 +25,7 @@ public enum ListensQuery {
             ))
         }
         for item in history {
-            let key = dedupeKey(item.scrobble.timestamp, item.scrobble.track.title)
-            guard !seen.contains(key) else { continue }
-            seen.insert(key)
+            guard !onServer.contains(dedupeKey(item.scrobble.timestamp, item.scrobble.track)) else { continue }
             entries.append(ListenEntry(
                 id: item.id.uuidString,
                 track: item.scrobble.track,
@@ -52,7 +55,9 @@ public enum ListensQuery {
         }
     }
 
-    private static func dedupeKey(_ timestamp: Int, _ title: String) -> String {
-        "\(timestamp)|\(title.lowercased())"
+    /// How a local scrobble is matched to its copy on the server. Case is ignored because
+    /// servers may normalize capitalization.
+    private static func dedupeKey(_ timestamp: Int, _ track: Track) -> String {
+        "\(timestamp)|\(track.artist.lowercased())|\(track.title.lowercased())"
     }
 }

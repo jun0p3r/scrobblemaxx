@@ -1,7 +1,7 @@
 import Foundation
 
 /// A listen as stored on a ListenBrainz server.
-public struct RemoteListen: Equatable, Sendable {
+public struct RemoteListen: Equatable, Identifiable, Sendable {
     public var listenedAt: Int
     public var track: Track
     /// MessyBrainz ID, used for love/hate feedback. Self-hosted servers may omit it.
@@ -10,6 +10,13 @@ public struct RemoteListen: Equatable, Sendable {
     public var isLinked: Bool
     /// Cover art for the matched release, when there is one.
     public var coverArt: CoverArtRef?
+
+    /// Identifies the listen within one page of results: its time, recording, and artist.
+    /// Exact duplicates (the same listen imported twice) still share an id, so lists that may
+    /// hold them should identify rows by position as well.
+    public var id: String {
+        "\(listenedAt)|\(recordingMSID ?? "")|\(track.artist)|\(track.title)"
+    }
 
     public init(
         listenedAt: Int,

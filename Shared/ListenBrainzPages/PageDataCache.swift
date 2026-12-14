@@ -25,4 +25,9 @@ final class PageDataCache {
     func removeAll() {
         entries.removeAll()
     }
+
+    /// Drops every entry whose key starts with `prefix`, after a change makes those pages stale.
+    func removeAll(prefix: String) {
+        entries = entries.filter { !$0.key.hasPrefix(prefix) }
+    }
 }

@@ -23,7 +23,9 @@ struct LinkListensPage: View {
                 try await session.client.listens(username: session.username, count: 1000)
                     .filter { !$0.isLinked }
             } content: { listens in
-                List(listens, id: \.listenedAt) { listen in
+                // Imports can produce identical listens, so rows are identified by position too.
+                // The list never changes after loading, which makes that safe.
+                List(Array(listens.enumerated()), id: \.offset) { _, listen in
                     UnlinkedListenRow(listen: listen)
                 }
                 .pageListStyle()

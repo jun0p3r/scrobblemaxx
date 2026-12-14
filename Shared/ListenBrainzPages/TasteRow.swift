@@ -24,6 +24,8 @@ struct TasteRow: View {
                     .labelStyle(.iconOnly)
             }
             .buttonStyle(.borderless)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
             .help(isLove ? "Remove Love" : "Remove Hate")
         }
         .padding(.vertical, 2)
