@@ -172,6 +172,21 @@ public final class ScrobbleCoordinator: ObservableObject {
         return item
     }
 
+    /// Cancels a scrobble that hasn't been sent yet, removing it from the queue and history.
+    /// Returns `false`, changing nothing, when it has already gone out to a service or a send
+    /// is in progress (it may be in that batch).
+    @discardableResult
+    public func cancelQueuedScrobble(id: UUID) -> Bool {
+        guard !flushing,
+              let index = queue.firstIndex(where: { $0.id == id }),
+              queue[index].hadSuccess != true
+        else { return false }
+        queue.remove(at: index)
+        history.removeAll { $0.id == id }
+        save()
+        return true
+    }
+
     /// Enqueues a batch of scrobbles (used by iOS play-count scanning) and flushes once.
     @discardableResult
     public func enqueueBatch(_ entries: [(original: Track, scrobble: Scrobble)]) async -> [HistoryItem] {

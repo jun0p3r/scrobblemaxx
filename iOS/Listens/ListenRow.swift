@@ -10,7 +10,10 @@ struct ListenRow: View {
     @ObservedObject var model: ListensBrowserModel
     let onEdit: (ListenEntry) -> Void
 
+    @State private var confirmingDelete = false
+
     private var canGiveFeedback: Bool { entry.recordingMSID != nil }
+    private var canDelete: Bool { entry.source == .remote && entry.recordingMSID != nil }
 
     var body: some View {
         Button(action: edit) {
@@ -45,7 +48,30 @@ struct ListenRow: View {
                 Button("Edit Scrobble", systemImage: "pencil", action: edit)
             }
             Button("Copy Title and Artist", systemImage: "doc.on.doc", action: copy)
+            if entry.isPending {
+                Button("Cancel Scrobble", systemImage: "xmark.circle", role: .destructive, action: cancelPending)
+            } else if canDelete {
+                Button("Delete Listen", systemImage: "trash", role: .destructive, action: askToDelete)
+            }
         }
+        .confirmationDialog("Delete “\(entry.title)” from ListenBrainz?", isPresented: $confirmingDelete,
+                            titleVisibility: .visible) {
+            Button("Delete Listen", role: .destructive, action: delete)
+        } message: {
+            Text("This removes the listen from your ListenBrainz history and stats. It can't be undone.")
+        }
+    }
+
+    private func cancelPending() {
+        model.cancelPending(entry)
+    }
+
+    private func askToDelete() {
+        confirmingDelete = true
+    }
+
+    private func delete() {
+        Task { await model.deleteListen(entry) }
     }
 
     private func edit() {
