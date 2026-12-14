@@ -26,6 +26,7 @@ struct AccountsSettingsView: View {
                 listenBrainzSection
                 lastfmSection
                 scanningSection
+                PauseScrobblingSection(coordinator: scanner.coordinator)
             }
             .navigationTitle("Settings")
             .onAppear {

@@ -166,6 +166,9 @@ struct MenuView: View {
 
     private var stateBadge: (text: String, symbol: String)? {
         if !engine.enabled { return ("Scrobbling paused", "pause.circle") }
+        if engine.coordinator.isPaused, let until = engine.coordinator.pausedUntil {
+            return ("Scrobbling paused until \(until.formatted(date: .omitted, time: .shortened))", "pause.circle")
+        }
         switch engine.playerState {
         case .playing: return nil
         case .paused: return ("Paused", "pause.fill")
@@ -507,6 +510,8 @@ private struct OptionsCard: View {
                     .toggleStyle(.switch)
                     .controlSize(.mini)
                     .font(.callout)
+                PauseScrobblingMenu(coordinator: engine.coordinator)
+                    .disabled(!engine.enabled)
                 Spacer()
                 IconButton(icon: "gearshape", label: "Settings") {
                     close()

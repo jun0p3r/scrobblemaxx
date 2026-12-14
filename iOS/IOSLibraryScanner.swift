@@ -127,6 +127,18 @@ final class IOSLibraryScanner: ObservableObject {
             return
         }
 
+        if coordinator.isPaused {
+            // Plays during a pause aren't scrobbled. Folding them into the baseline means they
+            // won't show up again once the pause ends.
+            let updated = PlayCountDiffEngine.mergeBaseline(previous, with: entries, now: now)
+            saveSnapshot(updated)
+            pendingPlays = []
+            scanMessage = detected.count == 1
+                ? "Scrobbling is paused, so 1 play was skipped."
+                : "Scrobbling is paused, so \(detected.count) plays were skipped."
+            return
+        }
+
         if allowAutoSubmit && autoScrobbleOnScan && coordinator.credentials.isLoggedIn {
             let batch = detected.map { (original: $0.original, scrobble: $0.scrobble) }
             _ = await coordinator.enqueueBatch(batch)

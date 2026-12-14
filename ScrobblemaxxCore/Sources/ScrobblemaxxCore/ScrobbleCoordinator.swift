@@ -39,12 +39,27 @@ public final class ScrobbleCoordinator: ObservableObject {
     public var onStateChanged: (() -> Void)?
     public var onLastfmCredentialsChanged: (() -> Void)?
 
+    /// When a timed pause ends, or `nil` when scrobbling isn't paused. Saved, so a pause
+    /// survives relaunching the app. Plays during a pause are not scrobbled.
+    @Published public private(set) var pausedUntil: Date? {
+        didSet { defaults.set(pausedUntil, forKey: Self.pausedUntilKey) }
+    }
+
+    /// Whether scrobbling is paused right now. A pause whose end has passed no longer counts.
+    public var isPaused: Bool {
+        guard let pausedUntil else { return false }
+        return pausedUntil > .now
+    }
+
+    private static let pausedUntilKey = "scrobblingPausedUntil"
     private var flushing = false
     private let defaults: UserDefaults
 
     public init(store: ScrobbleStore = .shared, defaults: UserDefaults = .standard) {
         self.store = store
         self.defaults = defaults
+
+        self.pausedUntil = defaults.object(forKey: Self.pausedUntilKey) as? Date
 
         let loadedCreds = Keychain.load()
         self.credentials = loadedCreds
@@ -130,7 +145,17 @@ public final class ScrobbleCoordinator: ObservableObject {
 
     // MARK: - Enqueue, Now Playing & Queue Flushing
 
+    /// Stops scrobbling (and Now Playing updates) until the pause ends.
+    public func pauseScrobbling(_ pause: ScrobblePause) {
+        pausedUntil = pause.endDate()
+    }
+
+    public func resumeScrobbling() {
+        pausedUntil = nil
+    }
+
     public func sendNowPlaying(_ track: Track) {
+        guard !isPaused else { return }
         if let client = lastfmClient, let sk = credentials.sessionKey {
             Task {
                 do {
