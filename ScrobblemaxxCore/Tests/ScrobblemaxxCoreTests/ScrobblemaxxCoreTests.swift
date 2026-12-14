@@ -156,6 +156,21 @@ struct ClientAndCredentialsTests {
         #expect(ListenBrainzClient.normalizedBaseURL(from: "ftp://invalid.example.com") == nil)
     }
 
+    @Test("Title cleanup removes trailing edition tags only", arguments: [
+        ("Here Comes the Sun - Remastered 2009", "Here Comes the Sun"),
+        ("Heroes - 2017 Remaster", "Heroes"),
+        ("Dreams (2004 Remaster)", "Dreams"),
+        ("Song [Remastered] [Explicit]", "Song"),
+        ("Remastered", "Remastered"),
+        ("Remaster Me (Live)", "Remaster Me (Live)"),
+        ("Clean (Explicit)", "Clean"),
+    ])
+    func titleCleanup(input: String, expected: String) {
+        let track = TitleCleanup.clean(Track(artist: "A", title: input, album: "Rumours (Deluxe Edition)", duration: 1))
+        #expect(track.title == expected)
+        #expect(track.album == "Rumours")
+    }
+
     @Test("Derives web profile URL for ListenBrainz and self-hosted servers")
     func profileURLs() {
         let official = ListenBrainzClient(baseURL: ListenBrainzClient.defaultEndpoint, token: "tok")
