@@ -188,6 +188,29 @@ public final class ListensBrowserModel: ObservableObject {
         }
     }
 
+    /// Deletes a server listen from ListenBrainz and removes it from the list. Failures are
+    /// reported through `alertMessage`.
+    public func deleteListen(_ entry: ListenEntry) async {
+        guard let msid = entry.recordingMSID, let client = coordinator.listenBrainzClient else { return }
+        do {
+            try await client.deleteListen(listenedAt: entry.timestamp, recordingMSID: msid)
+            if let index = remote.firstIndex(where: { $0.listenedAt == entry.timestamp && $0.recordingMSID == msid }) {
+                remote.remove(at: index)
+            }
+            serverCount = serverCount.map { max(0, $0 - 1) }
+        } catch {
+            alertMessage = error.localizedDescription
+        }
+    }
+
+    /// Cancels a listen that is still waiting to be sent.
+    public func cancelPending(_ entry: ListenEntry) {
+        guard let id = entry.historyID else { return }
+        if !coordinator.cancelQueuedScrobble(id: id) {
+            alertMessage = "This scrobble is already being sent, so it can't be cancelled."
+        }
+    }
+
     /// Records a listen by hand, sent to every connected service.
     public func addListen(_ track: Track, at date: Date) {
         coordinator.enqueueScrobble(original: track, scrobble: Scrobble(track: track, timestamp: Int(date.timeIntervalSince1970)))

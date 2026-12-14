@@ -19,6 +19,30 @@ struct ListenActions: View {
         }
         Button("Copy Title and Artist", action: copy)
         Button("Search in Apple Music", action: searchAppleMusic)
+        if entry.isPending {
+            Divider()
+            Button("Cancel Scrobble", action: cancelPending)
+        } else if entry.source == .remote, entry.recordingMSID != nil {
+            Divider()
+            Button("Delete Listen…", action: confirmDelete)
+        }
+    }
+
+    private func cancelPending() {
+        model.cancelPending(entry)
+    }
+
+    /// Asks first, since a deleted listen can't be restored.
+    private func confirmDelete() {
+        let alert = NSAlert()
+        alert.messageText = "Delete “\(entry.title)” from ListenBrainz?"
+        alert.informativeText = "This removes the listen from your ListenBrainz history and stats. It can't be undone."
+        alert.alertStyle = .warning
+        alert.addButton(withTitle: "Delete")
+        alert.addButton(withTitle: "Cancel")
+        alert.buttons.first?.hasDestructiveAction = true
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        Task { await model.deleteListen(entry) }
     }
 
     private func toggleLove() {

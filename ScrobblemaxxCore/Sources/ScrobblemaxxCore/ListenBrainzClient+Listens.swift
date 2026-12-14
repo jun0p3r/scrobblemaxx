@@ -34,6 +34,17 @@ extension ListenBrainzClient {
         try await submitFeedback(["recording_mbid": recordingMBID, "score": feedback.rawValue])
     }
 
+    /// Deletes one listen from the user's ListenBrainz history, identified by its time and
+    /// MessyBrainz ID. ListenBrainz removes it from stats in its next cleanup run.
+    public func deleteListen(listenedAt: Int, recordingMSID: String) async throws {
+        let body = try JSONSerialization.data(withJSONObject: [
+            "listened_at": listenedAt,
+            "recording_msid": recordingMSID,
+        ])
+        let request = try makeRequest(path: "/1/delete-listen", method: "POST", body: body)
+        _ = try await perform(request)
+    }
+
     private func submitFeedback(_ payload: [String: Any]) async throws {
         let body = try JSONSerialization.data(withJSONObject: payload)
         let request = try makeRequest(path: "/1/feedback/recording-feedback", method: "POST", body: body)
