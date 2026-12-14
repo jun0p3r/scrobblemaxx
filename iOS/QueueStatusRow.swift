@@ -9,13 +9,16 @@ struct QueueStatusRow: View {
 
     var body: some View {
         HStack {
-            QueueStatusLabel(count: coordinator.queue.count, isOnline: coordinator.isOnline)
+            QueueStatusLabel(count: coordinator.queue.count,
+                             isOnline: coordinator.isOnline,
+                             isSending: coordinator.isSending,
+                             lastAttempt: coordinator.lastSendAttempt)
                 .foregroundStyle(.secondary)
             Spacer()
             Button("Send Now", action: sendNow)
                 .buttonStyle(.bordered)
                 .controlSize(.small)
-                .disabled(!coordinator.isOnline)
+                .disabled(!coordinator.isOnline || coordinator.isSending)
         }
     }
 
