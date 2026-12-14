@@ -72,6 +72,10 @@ struct ListensBrowserView: View {
                     .help("Reload this page from \(model.sourceName)")
             }
             ToolbarItem(placement: .primaryAction) {
+                ExportListensButton(entries: model.visibleEntries)
+                    .disabled(page != .listens)
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button(action: showAddListen) { Label("Add Listen", systemImage: "plus") }
                     .help("Add a listen by hand")
                     .disabled(model.coordinator.activeServices.isEmpty)

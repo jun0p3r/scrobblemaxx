@@ -156,6 +156,20 @@ struct ClientAndCredentialsTests {
         #expect(ListenBrainzClient.normalizedBaseURL(from: "ftp://invalid.example.com") == nil)
     }
 
+    @Test("CSV export quotes fields with commas, quotes, and line breaks")
+    func csvExport() {
+        let entry = ListenEntry(
+            id: "1",
+            track: Track(artist: "Crosby, Stills & Nash", title: "Say \"Hi\"", album: "One\nTwo", duration: 200),
+            timestamp: 0,
+            source: .remote
+        )
+        let csv = ListensCSV.make(from: [entry])
+        let lines = csv.components(separatedBy: "\r\n")
+        #expect(lines[0] == "Time,Artist,Title,Album,Album Artist,Status")
+        #expect(lines[1] == "1970-01-01T00:00:00Z,\"Crosby, Stills & Nash\",\"Say \"\"Hi\"\"\",\"One\nTwo\",,Scrobbled")
+    }
+
     @Test("Derives web profile URL for ListenBrainz and self-hosted servers")
     func profileURLs() {
         let official = ListenBrainzClient(baseURL: ListenBrainzClient.defaultEndpoint, token: "tok")
