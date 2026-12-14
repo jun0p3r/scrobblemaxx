@@ -44,6 +44,7 @@ struct ListenRow: View {
             if entry.historyID != nil {
                 Button("Edit Scrobble", systemImage: "pencil", action: edit)
             }
+            Button("Play in Music", systemImage: "play", action: play)
             Button("Copy Title and Artist", systemImage: "doc.on.doc", action: copy)
         }
     }
@@ -58,6 +59,10 @@ struct ListenRow: View {
 
     private func toggleHate() {
         Task { await model.toggleFeedback(.hate, for: entry) }
+    }
+
+    private func play() {
+        LibraryPlayer.play(entry.track)
     }
 
     private func copy() {

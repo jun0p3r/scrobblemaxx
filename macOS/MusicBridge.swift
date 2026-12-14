@@ -58,13 +58,20 @@ final class MusicBridge: @unchecked Sendable {
         return BootArgs.suppressesAutomationPrompts(bootArgs)
     }
 
-    private func run(_ command: String) -> NSAppleEventDescriptor? {
+    private func run(_ command: String, cache: Bool = true) -> NSAppleEventDescriptor? {
         guard Self.isMusicRunning, !denied else { return nil }
         let script: NSAppleScript
         if let cached = compiledScripts[command] {
             script = cached
         } else {
-            let source = """
+            // Multi-line commands need a tell block; single commands keep the one-line form.
+            let source = command.contains("\n") ? """
+            if application "Music" is running then
+                tell application "Music"
+                    \(command)
+                end tell
+            end if
+            """ : """
             if application "Music" is running then
                 tell application "Music" to \(command)
             end if
@@ -78,7 +85,7 @@ final class MusicBridge: @unchecked Sendable {
                 }
                 return nil
             }
-            compiledScripts[command] = created
+            if cache { compiledScripts[command] = created }
             script = created
         }
         var error: NSDictionary?
@@ -100,6 +107,25 @@ final class MusicBridge: @unchecked Sendable {
         await withCheckedContinuation { cont in
             queue.async { cont.resume(returning: work()) }
         }
+    }
+
+    /// Plays a song from the Music library matching the title and artist, if Music is open and
+    /// has one. Returns `false` when nothing was played (Music closed, no match, or no access).
+    func playLibraryTrack(title: String, artist: String) async -> Bool {
+        let command = """
+        set matches to (every track of library playlist 1 whose name is "\(Self.escaped(title))" and artist is "\(Self.escaped(artist))")
+                    if matches is {} then return false
+                    play item 1 of matches
+                    return true
+        """
+        return await async { [self] in
+            run(command, cache: false)?.booleanValue
+        } ?? false
+    }
+
+    /// Escapes text for use inside an AppleScript string literal.
+    private static func escaped(_ text: String) -> String {
+        text.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"")
     }
 
     func playerPosition() async -> Double? {

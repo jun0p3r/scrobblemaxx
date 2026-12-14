@@ -7,6 +7,7 @@ struct ListenActions: View {
     let entry: ListenEntry
     @ObservedObject var model: ListensBrowserModel
     let onEdit: (ListenEntry) -> Void
+    @EnvironmentObject private var engine: ScrobbleEngine
 
     var body: some View {
         if entry.recordingMSID != nil {
@@ -17,6 +18,8 @@ struct ListenActions: View {
         if entry.historyID != nil {
             Button("Edit Scrobble…", action: edit)
         }
+        Button("Play in Music", action: play)
+            .help("Plays the song from your Music library, or searches Apple Music if Music isn't open or doesn't have it")
         Button("Copy Title and Artist", action: copy)
         Button("Search in Apple Music", action: searchAppleMusic)
     }
@@ -31,6 +34,15 @@ struct ListenActions: View {
 
     private func edit() {
         onEdit(entry)
+    }
+
+    /// Plays from the library when possible; otherwise opens an Apple Music search.
+    private func play() {
+        Task {
+            if await !engine.playInMusic(entry.track) {
+                searchAppleMusic()
+            }
+        }
     }
 
     private func copy() {
