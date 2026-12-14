@@ -43,6 +43,11 @@ struct CoverArtCollagePage: View {
                     .frame(width: side, height: side, alignment: .topLeading)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
+                .toolbar {
+                    ToolbarItem(placement: .primaryAction) {
+                        CollageShareButton(albums: albums, columns: size, rangeTitle: range.title)
+                    }
+                }
             }
         }
     }

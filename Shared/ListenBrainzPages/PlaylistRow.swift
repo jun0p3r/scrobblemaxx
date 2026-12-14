@@ -6,7 +6,7 @@ struct PlaylistRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(playlist.title).fontWeight(.medium).lineLimit(1)
+            Text(playlist.title).lineLimit(1)
             HStack(spacing: 4) {
                 Text("by \(playlist.creator)")
                 if let created = playlist.created {

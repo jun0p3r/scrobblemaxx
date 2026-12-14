@@ -4,10 +4,12 @@ import SwiftUI
 /// Your ListenBrainz Year in Music: totals, top artists, tracks, albums, and genres.
 struct YearInMusicPage: View {
     let session: ListenBrainzSession
-    @State private var year = Calendar.current.component(.year, from: .now) - 1
+    /// ListenBrainz numbers reports by Gregorian year, whatever calendar the device uses.
+    private static let gregorian = Calendar(identifier: .gregorian)
+    @State private var year = gregorian.component(.year, from: .now) - 1
 
     private var years: [Int] {
-        let current = Calendar.current.component(.year, from: .now)
+        let current = Self.gregorian.component(.year, from: .now)
         return Array((2021...current).reversed())
     }
 

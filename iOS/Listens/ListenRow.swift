@@ -3,17 +3,20 @@ import ScrobblemaxxCore
 import SwiftUI
 import UIKit
 
-/// One tappable listen with swipe and context-menu actions for love, hate, edit, and copy.
+/// One listen. Tapping it shows its actions (love, hate, edit, copy, search in Apple Music);
+/// the same actions are available by swiping and from the context menu.
 struct ListenRow: View {
     let entry: ListenEntry
     let layout: ListensLayout
     @ObservedObject var model: ListensBrowserModel
     let onEdit: (ListenEntry) -> Void
+    @Environment(\.openURL) private var openURL
+    @State private var showingActions = false
 
     private var canGiveFeedback: Bool { entry.recordingMSID != nil }
 
     var body: some View {
-        Button(action: edit) {
+        Button(action: showActions) {
             VStack {
                 switch layout {
                 case .artwork: ArtworkListenRow(entry: entry)
@@ -22,6 +25,19 @@ struct ListenRow: View {
             }
         }
         .buttonStyle(.plain)
+        .confirmationDialog(entry.title, isPresented: $showingActions, titleVisibility: .visible) {
+            if canGiveFeedback {
+                Button(entry.feedback == .love ? "Remove Love" : "Love", action: toggleLove)
+                Button(entry.feedback == .hate ? "Remove Hate" : "Hate", action: toggleHate)
+            }
+            if entry.historyID != nil {
+                Button("Edit Scrobble", action: edit)
+            }
+            Button("Copy Title and Artist", action: copy)
+            Button("Search in Apple Music", action: searchAppleMusic)
+        } message: {
+            Text(entry.artist)
+        }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             if canGiveFeedback {
                 Button(entry.feedback == .love ? "Unlove" : "Love",
@@ -45,6 +61,17 @@ struct ListenRow: View {
                 Button("Edit Scrobble", systemImage: "pencil", action: edit)
             }
             Button("Copy Title and Artist", systemImage: "doc.on.doc", action: copy)
+            Button("Search in Apple Music", systemImage: "magnifyingglass", action: searchAppleMusic)
+        }
+    }
+
+    private func showActions() {
+        showingActions = true
+    }
+
+    private func searchAppleMusic() {
+        if let url = AppleMusicSearch.url(for: "\(entry.title) \(entry.artist)") {
+            openURL(url)
         }
     }
 

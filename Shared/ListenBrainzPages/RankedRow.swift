@@ -1,35 +1,47 @@
 import ScrobblemaxxCore
 import SwiftUI
 
-/// A numbered row for top-N lists: rank, optional cover, title, subtitle, and listen count.
+/// A numbered row for top-N lists. Clicking or tapping it searches Apple Music for the item;
+/// its context menu adds a link to the item's ListenBrainz or MusicBrainz page when known.
 struct RankedRow: View {
+    @Environment(\.openURL) private var openURL
     let rank: Int
     let title: String
     var subtitle: String?
     var art: CoverArtRef?
     var showsArt = true
     let count: Int
+    var link: ExternalLink?
+
+    /// What to search for: the title, plus the artist when there is one.
+    private var searchTerm: String {
+        [title, subtitle].compactMap { $0 }.joined(separator: " ")
+    }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Text(rank, format: .number)
-                .font(.callout.monospacedDigit())
-                .foregroundStyle(.secondary)
-                .frame(minWidth: 22, alignment: .trailing)
-            if showsArt {
-                CoverArtImage(art: art, size: 32)
-            }
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).lineLimit(1)
-                if let subtitle {
-                    Text(subtitle).font(.callout).foregroundStyle(.secondary).lineLimit(1)
-                }
-            }
-            Spacer(minLength: 8)
-            Text("^[\(count) listen](inflect: true)")
-                .font(.callout.monospacedDigit())
-                .foregroundStyle(.secondary)
+        Button(action: searchAppleMusic) {
+            RankedRowLabel(rank: rank, title: title, subtitle: subtitle, art: art, showsArt: showsArt, count: count)
+                .contentShape(.rect)
         }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .help("Search in Apple Music")
+        .contextMenu {
+            Button("Search in Apple Music", systemImage: "magnifyingglass", action: searchAppleMusic)
+            if let link {
+                Button(link.title, systemImage: "safari", action: openLink)
+            }
+        }
+    }
+
+    private func searchAppleMusic() {
+        if let url = AppleMusicSearch.url(for: searchTerm) {
+            openURL(url)
+        }
+    }
+
+    private func openLink() {
+        if let link {
+            openURL(link.url)
+        }
     }
 }

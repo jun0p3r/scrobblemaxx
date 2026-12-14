@@ -19,7 +19,7 @@ struct FeedEventRow: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
-                if let note = note {
+                if let note {
                     Text(note).font(.callout).foregroundStyle(.tertiary).lineLimit(2)
                 }
             }

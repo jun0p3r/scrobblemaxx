@@ -106,9 +106,9 @@ extension ListenBrainzClient {
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.timeoutInterval = 20
         let (data, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-            throw ListenBrainzError.badResponse
-        }
+        guard let http = response as? HTTPURLResponse else { throw ListenBrainzError.badResponse }
+        if isWebPage(http, data: data) { throw ListenBrainzError.serviceUnavailable(status: http.statusCode) }
+        guard (200..<300).contains(http.statusCode) else { throw ListenBrainzError.badResponse }
         let artists = try decoder.decode([SimilarArtist].self, from: data)
         return artists.filter { $0.artistMbid != artistMBID }
     }

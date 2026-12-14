@@ -39,12 +39,7 @@ struct ListenActions: View {
     }
 
     private func searchAppleMusic() {
-        var components = URLComponents()
-        components.scheme = "music"
-        components.host = "music.apple.com"
-        components.path = "/search"
-        components.queryItems = [URLQueryItem(name: "term", value: "\(entry.title) \(entry.artist)")]
-        if let url = components.url {
+        if let url = AppleMusicSearch.url(for: "\(entry.title) \(entry.artist)") {
             NSWorkspace.shared.open(url)
         }
     }

@@ -603,12 +603,10 @@ private struct MenuRow<Label: View>: View {
 private struct RecentRowLabel: View {
     let item: HistoryItem
     let highlighted: Bool
-    @State private var image: NSImage?
-    @State private var loadedKey: String?
 
     var body: some View {
         HStack(spacing: 8) {
-            thumb
+            RecentRowThumb(track: item.scrobble.track)
             VStack(alignment: .leading, spacing: 1) {
                 Text(item.scrobble.track.title).lineLimit(1)
                 Text(item.scrobble.track.artist)
@@ -622,35 +620,6 @@ private struct RecentRowLabel: View {
                 .foregroundStyle(highlighted ? .white : MenuView.statusColor(for: item.status))
                 .frame(width: 16)
                 .accessibilityLabel(MenuView.description(for: item.status))
-        }
-    }
-
-    private var thumb: some View {
-        let key = ArtworkProvider.key(for: item.scrobble.track)
-        let img = (loadedKey == key ? image : nil) ?? ArtworkProvider.shared.memoryCached(for: item.scrobble.track, size: .thumbnail)
-        return Group {
-            if let img {
-                Image(nsImage: img).resizable().aspectRatio(contentMode: .fill)
-            } else {
-                ZStack {
-                    Color.primary.opacity(0.08)
-                    Image(systemName: "music.note").font(.caption).foregroundStyle(.secondary)
-                }
-            }
-        }
-        .frame(width: 26, height: 26)
-        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-        .accessibilityHidden(true)
-        .task(id: key) {
-            if let mem = ArtworkProvider.shared.memoryCached(for: item.scrobble.track, size: .thumbnail) {
-                image = mem
-                loadedKey = key
-                return
-            }
-            let disk = await ArtworkProvider.shared.cached(for: item.scrobble.track, size: .thumbnail)
-            guard !Task.isCancelled else { return }
-            image = disk
-            loadedKey = key
         }
     }
 }
