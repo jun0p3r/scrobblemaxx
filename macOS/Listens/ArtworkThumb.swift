@@ -9,15 +9,18 @@ struct ArtworkThumb: View {
     let size: Double
     let cornerRadius: Double
     @State private var image: NSImage?
+    @State private var loadedKey: String?
 
     var body: some View {
+        let key = ArtworkProvider.key(for: track)
+        let displayed = (loadedKey == key ? image : nil) ?? ArtworkProvider.shared.memoryCached(for: track, size: .thumbnail)
         ZStack {
             Color.secondary.opacity(0.15)
             Image(systemName: "photo")
                 .font(.system(size: size * 0.45))
                 .foregroundStyle(.tertiary)
-            if let image {
-                Image(nsImage: image).resizable().aspectRatio(contentMode: .fill)
+            if let displayed {
+                Image(nsImage: displayed).resizable().aspectRatio(contentMode: .fill)
             }
         }
         .frame(width: size, height: size)
@@ -26,17 +29,27 @@ struct ArtworkThumb: View {
             RoundedRectangle(cornerRadius: cornerRadius).strokeBorder(.primary.opacity(0.08))
         }
         .accessibilityHidden(true)
-        .task(id: ArtworkProvider.key(for: track)) { await load() }
+        .task(id: key) { await load(key: key) }
     }
 
-    private func load() async {
-        if let cached = ArtworkProvider.shared.cached(for: track) {
+    private func load(key: String) async {
+        if let mem = ArtworkProvider.shared.memoryCached(for: track, size: .thumbnail) {
+            image = mem
+            loadedKey = key
+            return
+        }
+        if let cached = await ArtworkProvider.shared.cached(for: track, size: .thumbnail) {
+            guard !Task.isCancelled else { return }
             image = cached
+            loadedKey = key
             return
         }
         // Brief delay so fast scrolling doesn't fire a lookup for every row it passes.
         try? await Task.sleep(for: .milliseconds(250))
         guard !Task.isCancelled else { return }
-        image = await ArtworkProvider.shared.fetch(for: track, musicData: nil, client: engine.client)
+        let fetched = await ArtworkProvider.shared.fetch(for: track, musicData: nil, client: engine.client, size: .thumbnail)
+        guard !Task.isCancelled else { return }
+        image = fetched
+        loadedKey = key
     }
 }

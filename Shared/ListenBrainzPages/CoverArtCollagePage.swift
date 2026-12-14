@@ -37,7 +37,7 @@ struct CoverArtCollagePage: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.fixed(cell), spacing: 0), count: size), spacing: 0) {
                         ForEach(albums) { album in
                             CoverArtImage(art: album.coverArt, size: cell, pixelSize: cell > 250 ? 500 : 250, cornerRadius: 0)
-                                .help("\(album.releaseGroupName) — \(album.artistName)")
+                                .help(Text(verbatim: "\(album.releaseGroupName) — \(album.artistName)"))
                         }
                     }
                     .frame(width: side, height: side, alignment: .topLeading)

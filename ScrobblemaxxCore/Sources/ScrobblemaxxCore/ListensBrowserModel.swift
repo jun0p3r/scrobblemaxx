@@ -21,10 +21,15 @@ public final class ListensBrowserModel: ObservableObject {
 
     /// Server listens merged with local history, newest first. Rebuilt only when an input changes.
     @Published public private(set) var entries: [ListenEntry] = [] {
-        didSet { rebuildVisible() }
+        didSet {
+            nonRemoteEntryCount = entries.count { $0.source != .remote }
+            rebuildVisible()
+        }
     }
     /// `entries` after search, filter, and sort. This is what the lists display.
     @Published public private(set) var visibleEntries: [ListenEntry] = []
+
+    private var nonRemoteEntryCount = 0
 
     @Published public var searchText = "" {
         didSet { rebuildVisible() }
@@ -93,7 +98,7 @@ public final class ListensBrowserModel: ObservableObject {
     /// Server count plus local listens the server hasn't received.
     public var totalCount: Int {
         guard let serverCount else { return entries.count }
-        return serverCount + entries.count { $0.source != .remote }
+        return serverCount + nonRemoteEntryCount
     }
 
     public func reload() async {
