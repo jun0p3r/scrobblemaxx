@@ -16,6 +16,11 @@ final class IOSLibraryScanner: ObservableObject {
     @Published var autoScrobbleOnScan: Bool = UserDefaults.standard.bool(forKey: "iosAutoScrobbleOnScan") {
         didSet { UserDefaults.standard.set(autoScrobbleOnScan, forKey: "iosAutoScrobbleOnScan") }
     }
+    /// Remind to scan after a few days without one. Off by default; turning it on asks for
+    /// notification permission (see `setScanReminders`).
+    @Published private(set) var scanRemindersEnabled: Bool = UserDefaults.standard.bool(forKey: "iosScanReminders") {
+        didSet { UserDefaults.standard.set(scanRemindersEnabled, forKey: "iosScanReminders") }
+    }
     @Published var scanOnForeground: Bool = UserDefaults.standard.object(forKey: "iosScanOnForeground") as? Bool ?? true {
         didSet { UserDefaults.standard.set(scanOnForeground, forKey: "iosScanOnForeground") }
     }
@@ -28,7 +33,11 @@ final class IOSLibraryScanner: ObservableObject {
     @Published private(set) var nowPlayingArtwork: UIImage?
     @Published private(set) var isScanning = false
     @Published private(set) var isSubmitting = false
-    @Published private(set) var lastScanDate: Date?
+    @Published private(set) var lastScanDate: Date? {
+        didSet {
+            if scanRemindersEnabled, let lastScanDate { ScanReminder.schedule(after: lastScanDate) }
+        }
+    }
     @Published private(set) var hasBaseline: Bool
     @Published private(set) var scanMessage: String = ""
 
@@ -54,6 +63,24 @@ final class IOSLibraryScanner: ObservableObject {
             await coordinator.flushQueue()
         }
         refreshNowPlaying()
+    }
+
+    /// Turns scan reminders on (after asking for notification permission) or off. Returns
+    /// `false` when turning on failed because notifications aren't allowed.
+    @discardableResult
+    func setScanReminders(_ enabled: Bool) async -> Bool {
+        guard enabled else {
+            scanRemindersEnabled = false
+            ScanReminder.cancel()
+            return true
+        }
+        guard await ScanReminder.requestPermission() else {
+            scanRemindersEnabled = false
+            return false
+        }
+        scanRemindersEnabled = true
+        ScanReminder.schedule(after: lastScanDate ?? .now)
+        return true
     }
 
     // MARK: - Media Library Authorization
