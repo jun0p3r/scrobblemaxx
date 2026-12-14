@@ -15,6 +15,12 @@ struct ScanView: View {
     var body: some View {
         NavigationStack {
             List {
+                if !coordinator.queue.isEmpty {
+                    Section {
+                        QueueStatusRow(coordinator: coordinator)
+                    }
+                }
+
                 if let track = scanner.nowPlayingTrack {
                     Section("Now Playing") {
                         NowPlayingBanner(track: track, artwork: scanner.nowPlayingArtwork)

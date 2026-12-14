@@ -39,8 +39,13 @@ public final class ScrobbleCoordinator: ObservableObject {
     public var onStateChanged: (() -> Void)?
     public var onLastfmCredentialsChanged: (() -> Void)?
 
+    /// Whether the device currently has a network connection. Waiting scrobbles are labeled
+    /// "Offline" while this is false, and the queue is sent as soon as it turns true again.
+    @Published public private(set) var isOnline = true
+
     private var flushing = false
     private let defaults: UserDefaults
+    private var networkMonitor: NetworkMonitor?
 
     public init(store: ScrobbleStore = .shared, defaults: UserDefaults = .standard) {
         self.store = store
@@ -63,6 +68,17 @@ public final class ScrobbleCoordinator: ObservableObject {
             ?? []
         self.history = store.load([HistoryItem].self, filename: ScrobbleStore.historyFile) ?? []
         self.corrections = store.load([String: Track].self, filename: ScrobbleStore.correctionsFile) ?? [:]
+        self.networkMonitor = NetworkMonitor { [weak self] online in
+            self?.networkStatusChanged(online: online)
+        }
+    }
+
+    private func networkStatusChanged(online: Bool) {
+        let cameBack = online && !isOnline
+        isOnline = online
+        if cameBack {
+            Task { await flushQueue() }
+        }
     }
 
     // MARK: - Clients & Service Metadata
