@@ -1,10 +1,10 @@
-import AppKit
 import ScrobblemaxxCore
 import SwiftUI
 
 /// Your recent listens that ListenBrainz couldn't match to a MusicBrainz recording.
 /// Matching them happens on the website, which can search MusicBrainz.
 struct LinkListensPage: View {
+    @Environment(\.openURL) private var openURL
     let session: ListenBrainzSession
 
     private static let linkURL = URL(string: "https://listenbrainz.org/settings/link-listens/")
@@ -26,13 +26,13 @@ struct LinkListensPage: View {
                 List(listens, id: \.listenedAt) { listen in
                     UnlinkedListenRow(listen: listen)
                 }
-                .listStyle(.inset(alternatesRowBackgrounds: true))
+                .pageListStyle()
             }
         }
     }
 
     private func openLinkPage() {
         guard let url = Self.linkURL else { return }
-        NSWorkspace.shared.open(url)
+        openURL(url)
     }
 }

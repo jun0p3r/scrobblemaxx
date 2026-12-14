@@ -4,7 +4,7 @@ import ScrobblemaxxCore
 import SwiftUI
 
 enum IOSTab: Hashable {
-    case scan, listens, history, settings
+    case scan, listens, browse, history, settings
 }
 
 @main
@@ -25,6 +25,10 @@ struct ScrobblemaxxIOSApp: App {
 
                 Tab("Listens", systemImage: "headphones", value: .listens) {
                     ListensView(coordinator: scanner.coordinator)
+                }
+
+                Tab("Browse", systemImage: "square.grid.2x2", value: .browse) {
+                    BrowseView(coordinator: scanner.coordinator, openSettings: showSettings)
                 }
 
                 Tab("History", systemImage: "clock.arrow.circlepath", value: .history) {
@@ -66,6 +70,10 @@ struct ScrobblemaxxIOSApp: App {
                 scheduleBackgroundScan()
             }
         }
+    }
+
+    private func showSettings() {
+        selectedTab = .settings
     }
 
     private func scheduleBackgroundScan() {

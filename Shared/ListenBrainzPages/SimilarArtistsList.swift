@@ -1,9 +1,9 @@
-import AppKit
 import ScrobblemaxxCore
 import SwiftUI
 
 /// Artists similar to one artist, strongest connection first. Each opens its ListenBrainz page.
 struct SimilarArtistsList: View {
+    @Environment(\.openURL) private var openURL
     let artistMBID: String
     let artistName: String
 
@@ -34,12 +34,12 @@ struct SimilarArtistsList: View {
                 .buttonStyle(.plain)
                 .padding(.vertical, 2)
             }
-            .listStyle(.inset(alternatesRowBackgrounds: true))
+            .pageListStyle()
         }
     }
 
     private func open(_ artist: SimilarArtist) {
         guard let url = URL(string: "https://listenbrainz.org/artist/\(artist.artistMbid)/") else { return }
-        NSWorkspace.shared.open(url)
+        openURL(url)
     }
 }

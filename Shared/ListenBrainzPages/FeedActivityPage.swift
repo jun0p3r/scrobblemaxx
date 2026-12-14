@@ -12,7 +12,7 @@ struct FeedActivityPage: View {
             List(events, id: \.stableID) { event in
                 FeedEventRow(event: event)
             }
-            .listStyle(.inset(alternatesRowBackgrounds: true))
+            .pageListStyle()
         }
     }
 }

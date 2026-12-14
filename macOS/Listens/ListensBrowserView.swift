@@ -36,8 +36,11 @@ struct ListensBrowserView: View {
             if page == .listens {
                 ListensPane(model: model, viewMode: viewMode, onEdit: edit)
             } else {
-                PageRouter(page: page, session: model.coordinator.listenBrainzSession)
-                    .id("\(page.rawValue)-\(reloadToken)")
+                NavigationStack {
+                    PageRouter(page: page, session: model.coordinator.listenBrainzSession,
+                               openSettings: openAccountSettings)
+                }
+                .id("\(page.rawValue)-\(reloadToken)")
             }
         }
         .environment(\.pageDataCache, cache)
@@ -95,6 +98,10 @@ struct ListensBrowserView: View {
     private func edit(_ entry: ListenEntry) {
         guard let id = entry.historyID else { return }
         AuxWindow.showEdit(.history(id), engine: engine)
+    }
+
+    private func openAccountSettings() {
+        AuxWindow.showSettings(engine, tab: .account)
     }
 
     private func showAddListen() {

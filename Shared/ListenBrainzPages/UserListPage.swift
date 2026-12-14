@@ -18,7 +18,7 @@ struct UserListPage: View {
             List(names.sorted { $0.localizedStandardCompare($1) == .orderedAscending }, id: \.self) { name in
                 UserRow(name: name, url: session.profileURL(for: name))
             }
-            .listStyle(.inset(alternatesRowBackgrounds: true))
+            .pageListStyle()
         }
     }
 }

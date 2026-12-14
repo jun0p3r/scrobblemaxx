@@ -7,6 +7,8 @@ struct CoverArtImage: View {
     let art: CoverArtRef?
     let size: Double
     var pixelSize = 250
+    /// Defaults to a radius proportional to the size; the collage passes 0 for square tiles.
+    var cornerRadius: Double?
 
     var body: some View {
         AsyncImage(url: art?.url(size: pixelSize)) { image in
@@ -20,7 +22,7 @@ struct CoverArtImage: View {
             }
         }
         .frame(width: size, height: size)
-        .clipShape(.rect(cornerRadius: max(3, size * 0.06)))
+        .clipShape(.rect(cornerRadius: cornerRadius ?? max(3, size * 0.06)))
         .accessibilityHidden(true)
     }
 }

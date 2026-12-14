@@ -91,4 +91,11 @@ struct ListenBrainzModelTests {
         #expect(thisYear.first?.timeRange == "2026-1")
         #expect(ListeningActivity.currentPeriod(of: items, range: .allTime).count == 21)
     }
+
+    @Test("Activity periods chart on their own calendar day in any time zone")
+    func localStart() {
+        let december1UTC = ListeningActivity(fromTs: 1_796_083_200, toTs: 1_796_169_599, timeRange: "Dec 1", listenCount: 3)
+        let day = Calendar.current.dateComponents([.year, .month, .day], from: december1UTC.localStart)
+        #expect(day.year == 2026 && day.month == 12 && day.day == 1)
+    }
 }

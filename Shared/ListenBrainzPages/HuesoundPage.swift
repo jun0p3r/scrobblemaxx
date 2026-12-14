@@ -34,11 +34,24 @@ struct HuesoundPage: View {
 
     /// The color as six hex digits, rounded so tiny picker movements reuse the same request.
     private var hex: String {
-        let rgb = NSColor(color).usingColorSpace(.sRGB) ?? .black
-        let parts = [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map { component in
+        let parts = srgbComponents.map { component in
             Int((component * 255).rounded()) / 4 * 4
         }
         return parts.map { String($0, radix: 16).leftPadded(to: 2) }.joined()
+    }
+}
+
+private extension HuesoundPage {
+    /// Red, green, and blue in sRGB. (`Color.resolve(in:)` needs macOS 14; the Mac app supports 13.)
+    var srgbComponents: [Double] {
+        #if os(macOS)
+        let rgb = NSColor(color).usingColorSpace(.sRGB) ?? .black
+        return [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map(Double.init)
+        #else
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+        UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: nil)
+        return [red, green, blue].map { min(max(Double($0), 0), 1) }
+        #endif
     }
 }
 

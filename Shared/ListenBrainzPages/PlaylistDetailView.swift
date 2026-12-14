@@ -1,9 +1,9 @@
-import AppKit
 import ScrobblemaxxCore
 import SwiftUI
 
 /// A playlist's tracks, loaded on demand.
 struct PlaylistDetailView: View {
+    @Environment(\.openURL) private var openURL
     let session: ListenBrainzSession
     let summary: Playlist
 
@@ -21,7 +21,7 @@ struct PlaylistDetailView: View {
                     PlaylistTrackRow(number: index + 1, track: track)
                 }
             }
-            .listStyle(.inset(alternatesRowBackgrounds: true))
+            .pageListStyle()
         }
         .navigationTitle(summary.title)
         .toolbar {
@@ -36,6 +36,6 @@ struct PlaylistDetailView: View {
 
     private func openOnWeb() {
         guard let url = URL(string: summary.identifier) else { return }
-        NSWorkspace.shared.open(url)
+        openURL(url)
     }
 }

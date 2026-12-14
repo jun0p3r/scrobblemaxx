@@ -12,7 +12,7 @@ struct SimilarUsersPage: View {
             List(users.sorted { $0.similarity > $1.similarity }) { user in
                 UserRow(name: user.userName, url: session.profileURL(for: user.userName), similarity: user.similarity)
             }
-            .listStyle(.inset(alternatesRowBackgrounds: true))
+            .pageListStyle()
         }
     }
 }

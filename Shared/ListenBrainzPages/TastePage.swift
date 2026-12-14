@@ -29,7 +29,7 @@ struct TastePage: View {
                 List(items) { item in
                     TasteRow(item: item, onRemove: remove)
                 }
-                .listStyle(.inset(alternatesRowBackgrounds: true))
+                .pageListStyle()
             }
         }
         .alert("Couldn't Update Feedback", item: $actionError) { _ in

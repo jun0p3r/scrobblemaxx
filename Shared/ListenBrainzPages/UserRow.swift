@@ -1,8 +1,8 @@
-import AppKit
 import SwiftUI
 
 /// A ListenBrainz user with an optional trailing detail, linking to their profile.
 struct UserRow: View {
+    @Environment(\.openURL) private var openURL
     let name: String
     let url: URL?
     var detail: String?
@@ -44,6 +44,6 @@ struct UserRow: View {
 
     private func open() {
         guard let url else { return }
-        NSWorkspace.shared.open(url)
+        openURL(url)
     }
 }

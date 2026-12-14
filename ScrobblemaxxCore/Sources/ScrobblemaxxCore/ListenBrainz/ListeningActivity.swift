@@ -17,6 +17,15 @@ public struct ListeningActivity: Decodable, Hashable, Identifiable, Sendable {
     }
     public var start: Date { Date(timeIntervalSince1970: TimeInterval(fromTs)) }
 
+    /// The period's calendar day at local midnight. ListenBrainz periods start at midnight UTC,
+    /// which falls on the previous day in time zones west of UTC; charts should use this instead.
+    public var localStart: Date {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC") ?? .current
+        let day = utc.dateComponents([.year, .month, .day], from: start)
+        return Calendar.current.date(from: day) ?? start
+    }
+
     /// ListenBrainz returns the previous period too (for "this year vs last year" charts).
     /// Keeps only the period containing the latest item: its week, month, quarter, or year.
     public static func currentPeriod(of items: [ListeningActivity], range: StatsRange) -> [ListeningActivity] {

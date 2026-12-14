@@ -14,7 +14,7 @@ struct ListeningActivityCard: View {
             } content: { activity in
                 Chart(activity) { period in
                     BarMark(
-                        x: .value("Period", period.start, unit: unit),
+                        x: .value("Period", period.localStart, unit: unit),
                         y: .value("Listens", period.listenCount)
                     )
                     .foregroundStyle(Color.accentColor)

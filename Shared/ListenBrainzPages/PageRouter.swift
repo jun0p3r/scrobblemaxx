@@ -1,10 +1,12 @@
 import ScrobblemaxxCore
 import SwiftUI
 
-/// Shows the page for a sidebar destination other than Listens.
+/// Shows the page for a ListenBrainz destination other than Listens.
+/// Pages that drill down (Playlists) need a surrounding `NavigationStack`.
 struct PageRouter: View {
     let page: BrowserPage
     let session: ListenBrainzSession?
+    let openSettings: () -> Void
 
     var body: some View {
         if let session {
@@ -26,7 +28,7 @@ struct PageRouter: View {
             case .coverArtCollage: CoverArtCollagePage(session: session)
             }
         } else {
-            ConnectListenBrainzPrompt(page: page)
+            ConnectListenBrainzPrompt(page: page, openSettings: openSettings)
         }
     }
 }
