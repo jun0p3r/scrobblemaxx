@@ -41,6 +41,22 @@ public final class ListensBrowserModel: ObservableObject {
         didSet { rebuildVisible() }
     }
 
+    /// When set, the list starts at the end of this day instead of now ("jump to date").
+    @Published public private(set) var startDay: Date?
+
+    /// Shows listens from the end of `day` backwards, or the latest listens when `nil`.
+    public func jump(to day: Date?) async {
+        startDay = day.map { Calendar.current.startOfDay(for: $0) }
+        rebuildVisible()
+        await reload()
+    }
+
+    /// The Unix time listens must be older than while jumped to a date.
+    private var cutoff: Int? {
+        guard let startDay, let end = Calendar.current.date(byAdding: .day, value: 1, to: startDay) else { return nil }
+        return Int(end.timeIntervalSince1970)
+    }
+
     public let coordinator: ScrobbleCoordinator
     private var subscriptions = Set<AnyCancellable>()
     private var isSample = false
@@ -122,7 +138,7 @@ public final class ListensBrowserModel: ObservableObject {
             if generation == loadGeneration { isLoading = false }
         }
         do {
-            async let page = client.listens(username: username, count: Self.pageSize)
+            async let page = client.listens(username: username, before: cutoff, count: Self.pageSize)
             async let count = try? client.listenCount(username: username)
             let listens = try await page
             let total = await count
@@ -238,7 +254,11 @@ public final class ListensBrowserModel: ObservableObject {
     }
 
     private func rebuildVisible() {
-        visibleEntries = ListensQuery.apply(entries, search: searchText, filter: filter).sorted(using: sortOrder)
+        var shown = ListensQuery.apply(entries, search: searchText, filter: filter)
+        if let cutoff {
+            shown.removeAll { $0.timestamp >= cutoff }
+        }
+        visibleEntries = shown.sorted(using: sortOrder)
     }
 
     private func loadFeedback(

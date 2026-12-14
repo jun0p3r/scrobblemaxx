@@ -63,6 +63,10 @@ struct ListensBrowserView: View {
                 .disabled(page != .listens)
             }
             ToolbarItem(placement: .primaryAction) {
+                JumpToDateButton(model: model)
+                    .disabled(page != .listens || !model.isRemoteAvailable)
+            }
+            ToolbarItem(placement: .primaryAction) {
                 ListensFilterMenu(model: model, canSendWaiting: !engine.queue.isEmpty)
                     .disabled(page != .listens)
             }
