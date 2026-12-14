@@ -41,6 +41,7 @@ final class IOSLibraryScanner: ObservableObject {
     }
 
     init() {
+        coordinator.onProblem = { problem in ProblemNotifier.post(problem) }
         let saved = coordinator.store.load(PlayCountSnapshot.self, filename: ScrobbleStore.snapshotFile)
         self.snapshot = saved
         self.hasBaseline = saved != nil

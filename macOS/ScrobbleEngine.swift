@@ -88,6 +88,7 @@ final class ScrobbleEngine: ObservableObject {
     private var lastfmAvatarUnavailable = false
 
     init() {
+        coordinator.onProblem = { problem in ProblemNotifier.post(problem) }
         coordinator.onStateChanged = { [weak self] in
             self?.objectWillChange.send()
         }

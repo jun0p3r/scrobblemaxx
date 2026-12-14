@@ -156,6 +156,16 @@ struct ClientAndCredentialsTests {
         #expect(ListenBrainzClient.normalizedBaseURL(from: "ftp://invalid.example.com") == nil)
     }
 
+    @Test("Scrobble problems read clearly and replace earlier notifications of the same kind")
+    func problemText() {
+        let one = ScrobbleProblem.rejected(service: .lastfm, count: 1, message: "Bad track")
+        #expect(one.title == "Last.fm rejected a scrobble")
+        #expect(ScrobbleProblem.rejected(service: .lastfm, count: 3, message: "").title == "Last.fm rejected 3 scrobbles")
+        #expect(ScrobbleProblem.needsSignIn(service: .listenBrainz).title == "Sign in to ListenBrainz again")
+        #expect(one.identifier == ScrobbleProblem.rejected(service: .lastfm, count: 5, message: "x").identifier)
+        #expect(one.identifier != ScrobbleProblem.keepsFailing(service: .lastfm, message: "").identifier)
+    }
+
     @Test("Derives web profile URL for ListenBrainz and self-hosted servers")
     func profileURLs() {
         let official = ListenBrainzClient(baseURL: ListenBrainzClient.defaultEndpoint, token: "tok")
