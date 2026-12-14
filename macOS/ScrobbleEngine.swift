@@ -128,6 +128,12 @@ final class ScrobbleEngine: ObservableObject {
         if musicAccess != .granted { Task { await refreshMusicAccess(ask: false) } }
     }
 
+    /// Plays a listen's song from the Music library when Music is open and has it. Returns
+    /// `false` otherwise, so the caller can fall back to searching Apple Music.
+    func playInMusic(_ track: Track) async -> Bool {
+        await bridge.playLibraryTrack(title: track.title, artist: track.artist)
+    }
+
     func completeOnboarding() {
         coordinator.completeOnboarding()
     }
