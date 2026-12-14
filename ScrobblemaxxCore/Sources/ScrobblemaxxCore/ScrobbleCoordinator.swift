@@ -46,6 +46,8 @@ public final class ScrobbleCoordinator: ObservableObject {
         self.store = store
         self.defaults = defaults
 
+        self.cleanUpTitles = defaults.bool(forKey: "cleanUpTitles")
+
         let loadedCreds = Keychain.load()
         self.credentials = loadedCreds
 
@@ -119,8 +121,16 @@ public final class ScrobbleCoordinator: ObservableObject {
 
     // MARK: - Corrections
 
+    /// Applies a saved correction, then (when turned on) removes edition tags like
+    /// "- Remastered 2011" from the title and album.
     public func corrected(_ raw: Track) -> Track {
-        ScrobbleStore.applyCorrection(to: raw, using: corrections)
+        let track = ScrobbleStore.applyCorrection(to: raw, using: corrections)
+        return cleanUpTitles ? TitleCleanup.clean(track) : track
+    }
+
+    /// Whether to strip remaster, explicit, and deluxe-edition tags before scrobbling. Saved.
+    @Published public var cleanUpTitles: Bool {
+        didSet { defaults.set(cleanUpTitles, forKey: "cleanUpTitles") }
     }
 
     public func saveCorrection(for original: Track, corrected: Track) {

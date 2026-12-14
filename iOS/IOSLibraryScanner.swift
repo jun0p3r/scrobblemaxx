@@ -104,12 +104,17 @@ final class IOSLibraryScanner: ObservableObject {
             return
         }
 
-        let detected = PlayCountDiffEngine.diff(
+        var detected = PlayCountDiffEngine.diff(
             previous: previous,
             current: entries,
             corrections: coordinator.corrections,
             now: now
         )
+        if coordinator.cleanUpTitles {
+            for index in detected.indices {
+                detected[index].scrobble.track = TitleCleanup.clean(detected[index].scrobble.track)
+            }
+        }
 
         // Cache thumbnails for detected tracks.
         for play in detected {

@@ -150,6 +150,8 @@
 		AA0000000000000000000501 /* BrowsePreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000500 /* BrowsePreviews.swift */; };
 		AA0000000000000000000601 /* ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000600 /* ErrorAlert.swift */; };
 		AA0000000000000000000602 /* ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000600 /* ErrorAlert.swift */; };
+		AA0000000000000000001001 /* CleanUpTitlesToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001000 /* CleanUpTitlesToggle.swift */; };
+		AA0000000000000000001002 /* CleanUpTitlesToggle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001000 /* CleanUpTitlesToggle.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -255,6 +257,7 @@
 		AA000000000000000000042E /* BrowseDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseDestination.swift; sourceTree = "<group>"; };
 		AA0000000000000000000500 /* BrowsePreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowsePreviews.swift; sourceTree = "<group>"; };
 		AA0000000000000000000600 /* ErrorAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorAlert.swift; sourceTree = "<group>"; };
+		AA0000000000000000001000 /* CleanUpTitlesToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CleanUpTitlesToggle.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -339,6 +342,7 @@
 		AA0000000000000000000006 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				AA0000000000000000001000 /* CleanUpTitlesToggle.swift */,
 				AA0000000000000000000037 /* AppIcon.icon */,
 				AA0000000000000000000248 /* ListenBrainzPages */,
 				AA0000000000000000000032 /* Assets.xcassets */,
@@ -562,6 +566,7 @@
 				AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */,
 				AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */,
 				AA0000000000000000000069 /* HistoryView.swift in Sources */,
+				AA0000000000000000001002 /* CleanUpTitlesToggle.swift in Sources */,
 				AA0000000000000000000602 /* ErrorAlert.swift in Sources */,
 				AA0000000000000000000501 /* BrowsePreviews.swift in Sources */,
 				AA000000000000000000042F /* BrowseDestination.swift in Sources */,
@@ -634,6 +639,7 @@
 				AA0000000000000000000075 /* ArtworkProvider.swift in Sources */,
 				AA0000000000000000000077 /* EditScrobbleView.swift in Sources */,
 				AA0000000000000000000079 /* MenuView.swift in Sources */,
+				AA0000000000000000001001 /* CleanUpTitlesToggle.swift in Sources */,
 				AA0000000000000000000601 /* ErrorAlert.swift in Sources */,
 				AA0000000000000000000429 /* PageListStyle.swift in Sources */,
 				AA0000000000000000000303 /* EnvironmentValues+PageDataCache.swift in Sources */,

@@ -71,6 +71,8 @@ struct GeneralSettingsView: View {
                     }
                 }
                 Toggle("Or after 4 minutes, whichever comes first", isOn: $engine.capAtFourMinutes)
+                CleanUpTitlesToggle(coordinator: engine.coordinator,
+                                    title: "Remove “Remastered” and similar tags from titles")
             } header: {
                 Text("Scrobble Point")
             } footer: {

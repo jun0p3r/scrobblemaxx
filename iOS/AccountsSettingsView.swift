@@ -191,6 +191,7 @@ struct AccountsSettingsView: View {
         Section {
             Toggle("Auto-scrobble on scan", isOn: $scanner.autoScrobbleOnScan)
             Toggle("Scan when opening app", isOn: $scanner.scanOnForeground)
+            CleanUpTitlesToggle(coordinator: scanner.coordinator, title: "Remove “Remastered” Tags")
             Button("Reset Play Count Baseline") {
                 confirmResetBaseline = true
             }
