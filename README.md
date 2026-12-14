@@ -35,9 +35,29 @@ Pages keep what they've loaded for ten minutes; press **Reload** (⌘R on the Ma
 
 ## Screenshots
 
-| macOS menu bar | iOS Scan tab |
+<details open>
+<summary><b>macOS</b></summary>
+<br>
+
+| Menu bar | Listens browser |
 | --- | --- |
-| <img src="docs/screenshots/macos-menu.png" width="360" alt="Scrobblemaxx macOS menu-bar panel showing the now-playing track over blurred album art"> | <img src="docs/screenshots/ios-scan.png" width="240" alt="Scrobblemaxx iOS Scan tab showing All Caught Up after a library scan"> |
+| <img src="docs/screenshots/macos-menu.png" width="360" alt="Scrobblemaxx macOS menu-bar panel showing the now-playing track over blurred album art"> | <img src="docs/screenshots/macos-listens.png" width="480" alt="Listens browser window with the sidebar and a table of listens, showing the Love, Hate, Copy, and Search in Apple Music menu"> |
+
+| Stats | Cover Art Collage | Created for You |
+| --- | --- | --- |
+| <img src="docs/screenshots/macos-stats.png" width="320" alt="Stats page with a listening-activity chart, top artists, and top tracks for this month"> | <img src="docs/screenshots/macos-cover-art-collage.png" width="320" alt="Cover Art Collage page showing a 5 by 5 grid of top album covers"> | <img src="docs/screenshots/macos-created-for-you.png" width="320" alt="Weekly Exploration playlist from Created for You, with its description and track list"> |
+
+</details>
+
+<details>
+<summary><b>iOS</b></summary>
+<br>
+
+| Scan | Listens | Browse | Stats |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/ios-scan.png" width="200" alt="iOS Scan tab showing All Caught Up after a library scan"> | <img src="docs/screenshots/ios-listens.png" width="200" alt="iOS Listens tab with album artwork, titles, and how long ago each was played"> | <img src="docs/screenshots/ios-browse.png" width="200" alt="iOS Browse tab listing Dashboard, Feed, and Explore pages"> | <img src="docs/screenshots/ios-stats.png" width="200" alt="iOS Stats page with this week's listening activity and top artists"> |
+
+</details>
 
 ## Installing (macOS)
 Download the latest **`Scrobblemaxx-<version>.pkg`** from [Releases](../../releases) and open it to install into Applications (universal: Apple Silicon and Intel). The installer is unsigned, so if macOS blocks it, right-click the `.pkg` and choose **Open**.
