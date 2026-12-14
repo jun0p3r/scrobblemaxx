@@ -28,7 +28,8 @@ struct YearInMusicReport: View {
                 if let artists = report.topArtists, !artists.isEmpty {
                     StatsCard(title: "Top Artists") {
                         ForEach(Array(artists.prefix(10).enumerated()), id: \.element.id) { index, artist in
-                            RankedRow(rank: index + 1, title: artist.artistName, showsArt: false, count: artist.listenCount)
+                            RankedRow(rank: index + 1, title: artist.artistName, showsArt: false, count: artist.listenCount,
+                                      link: .artist(artist.artistMbid))
                         }
                     }
                 }
@@ -36,7 +37,7 @@ struct YearInMusicReport: View {
                     StatsCard(title: "Top Tracks") {
                         ForEach(Array(tracks.prefix(10).enumerated()), id: \.element.id) { index, track in
                             RankedRow(rank: index + 1, title: track.trackName, subtitle: track.artistName,
-                                      art: track.coverArt, count: track.listenCount)
+                                      art: track.coverArt, count: track.listenCount, link: .recording(track.recordingMbid))
                         }
                     }
                 }
@@ -44,7 +45,7 @@ struct YearInMusicReport: View {
                     StatsCard(title: "Top Albums") {
                         ForEach(Array(albums.prefix(10).enumerated()), id: \.element.id) { index, album in
                             RankedRow(rank: index + 1, title: album.releaseGroupName, subtitle: album.artistName,
-                                      art: album.coverArt, count: album.listenCount)
+                                      art: album.coverArt, count: album.listenCount, link: .album(album.releaseGroupMbid))
                         }
                     }
                 }

@@ -50,25 +50,30 @@ struct ScrobblemaxxIOSApp: App {
                     .environmentObject(scanner)
                     .interactiveDismissDisabled(!scanner.coordinator.hasCompletedOnboarding)
             }
-            .modifier(ScenePhaseObserver(phase: scenePhase) { newPhase in
-                switch newPhase {
-                case .active:
-                    scanner.refreshNowPlaying()
-                    if scanner.scanOnForeground && scanner.authorizationStatus == .authorized {
-                        Task { await scanner.scanLibrary() }
-                    }
-                case .background:
-                    scheduleBackgroundScan()
-                default:
-                    break
-                }
-            })
+            .onChange(of: scenePhase) { _, newPhase in
+                handleScenePhase(newPhase)
+            }
         }
         .backgroundTask(.appRefresh(IOSLibraryScanner.backgroundTaskIdentifier)) {
             await scanner.scanLibrary(allowAutoSubmit: true)
             await MainActor.run {
                 scheduleBackgroundScan()
             }
+        }
+    }
+
+    /// Refreshes Now Playing (and scans, if enabled) on foreground; schedules a scan on background.
+    private func handleScenePhase(_ phase: ScenePhase) {
+        switch phase {
+        case .active:
+            scanner.refreshNowPlaying()
+            if scanner.scanOnForeground && scanner.authorizationStatus == .authorized {
+                Task { await scanner.scanLibrary() }
+            }
+        case .background:
+            scheduleBackgroundScan()
+        default:
+            break
         }
     }
 
@@ -80,21 +85,6 @@ struct ScrobblemaxxIOSApp: App {
         let request = BGAppRefreshTaskRequest(identifier: IOSLibraryScanner.backgroundTaskIdentifier)
         request.earliestBeginDate = Date(timeIntervalSinceNow: 30 * 60)
         try? BGTaskScheduler.shared.submit(request)
-    }
-}
-
-private struct ScenePhaseObserver: ViewModifier {
-    let phase: ScenePhase
-    let action: (ScenePhase) -> Void
-
-    func body(content: Content) -> some View {
-        if #available(iOS 17, *) {
-            content.onChange(of: phase) { _, newValue in
-                action(newValue)
-            }
-        } else {
-            content.onChange(of: phase, perform: action)
-        }
     }
 }
 #endif

@@ -6,6 +6,9 @@ public enum ListenBrainzError: Error, LocalizedError, Sendable {
     case rateLimited(retryAfter: TimeInterval?)
     case http(status: Int, message: String)
     case badResponse
+    /// The server answered with a web page (a browser check, maintenance notice, or proxy
+    /// error) instead of API data.
+    case serviceUnavailable(status: Int)
 
     public var errorDescription: String? {
         switch self {
@@ -24,13 +27,15 @@ public enum ListenBrainzError: Error, LocalizedError, Sendable {
                 : "ListenBrainz error \(status): \(message)"
         case .badResponse:
             return "Unexpected response from ListenBrainz"
+        case .serviceUnavailable:
+            return "ListenBrainz is temporarily unavailable. Try again in a few minutes."
         }
     }
 
     /// Errors worth retrying later (rate limit, server offline, temporary errors).
     public var isTransient: Bool {
         switch self {
-        case .rateLimited, .badResponse:
+        case .rateLimited, .badResponse, .serviceUnavailable:
             return true
         case .http(let status, _):
             return status >= 500 || status == 408
@@ -181,6 +186,9 @@ public struct ListenBrainzClient: Sendable {
         }
 
         let json = try? JSONSerialization.jsonObject(with: data)
+        if json == nil, Self.isWebPage(http, data: data) {
+            throw ListenBrainzError.serviceUnavailable(status: http.statusCode)
+        }
         let object = json as? [String: Any]
         let serverMessage = (object?["error"] as? String) ?? (object?["message"] as? String) ?? ""
 
@@ -199,6 +207,18 @@ public struct ListenBrainzClient: Sendable {
         default:
             throw ListenBrainzError.http(status: http.statusCode, message: serverMessage)
         }
+    }
+
+    /// True when a response is HTML rather than JSON, judged by its content type or its first
+    /// characters. Used to tell "the service is in the way" apart from malformed data.
+    public static func isWebPage(_ response: HTTPURLResponse, data: Data) -> Bool {
+        if let type = response.value(forHTTPHeaderField: "Content-Type")?.lowercased(), type.contains("text/html") {
+            return true
+        }
+        let start = String(decoding: data.prefix(64), as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+        return start.hasPrefix("<!doctype html") || start.hasPrefix("<html")
     }
 
     func makeRequest(path: String, method: String, query: [URLQueryItem]) throws -> URLRequest {

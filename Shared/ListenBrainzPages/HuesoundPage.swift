@@ -1,7 +1,5 @@
 #if canImport(AppKit)
 import AppKit
-#elseif canImport(UIKit)
-import UIKit
 #endif
 import ScrobblemaxxCore
 import SwiftUI
@@ -9,6 +7,7 @@ import SwiftUI
 /// Pick a color and browse releases whose cover art matches it.
 struct HuesoundPage: View {
     let session: ListenBrainzSession
+    @Environment(\.self) private var environment
     @State private var color = Color(red: 0.5, green: 0, blue: 0.25)
 
     var body: some View {
@@ -47,15 +46,15 @@ struct HuesoundPage: View {
 }
 
 private extension HuesoundPage {
-    /// Red, green, and blue in sRGB. (`Color.resolve(in:)` needs macOS 14; the Mac app supports 13.)
+    /// Red, green, and blue in sRGB. The Mac uses `NSColor` because `Color.resolve(in:)` needs
+    /// macOS 14 and the Mac app supports 13; iOS (26.6+) resolves the color directly.
     var srgbComponents: [Double] {
         #if os(macOS)
         let rgb = NSColor(color).usingColorSpace(.sRGB) ?? .black
         return [rgb.redComponent, rgb.greenComponent, rgb.blueComponent].map(Double.init)
         #else
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
-        UIColor(color).getRed(&red, green: &green, blue: &blue, alpha: nil)
-        return [red, green, blue].map { min(max(Double($0), 0), 1) }
+        let resolved = color.resolve(in: environment)
+        return [resolved.red, resolved.green, resolved.blue].map { min(max(Double($0), 0), 1) }
         #endif
     }
 }

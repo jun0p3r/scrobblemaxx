@@ -21,7 +21,12 @@ struct BrowseDestination: View {
                         .disabled(session == nil)
                 }
             }
-            .refreshable { onReload() }
+            .refreshable {
+                onReload()
+                // The page rebuilds and fetches on its own; keep the spinner up briefly so the
+                // gesture visibly does something instead of snapping back at once.
+                try? await Task.sleep(for: .milliseconds(600))
+            }
     }
 }
 #endif

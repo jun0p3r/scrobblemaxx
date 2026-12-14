@@ -13,7 +13,7 @@ struct TopAlbumsCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(albums.enumerated()), id: \.element.id) { index, album in
                         RankedRow(rank: index + 1, title: album.releaseGroupName, subtitle: album.artistName,
-                                  art: album.coverArt, count: album.listenCount)
+                                  art: album.coverArt, count: album.listenCount, link: .album(album.releaseGroupMbid))
                     }
                 }
             }

@@ -150,6 +150,17 @@
 		AA0000000000000000000501 /* BrowsePreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000500 /* BrowsePreviews.swift */; };
 		AA0000000000000000000601 /* ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000600 /* ErrorAlert.swift */; };
 		AA0000000000000000000602 /* ErrorAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000600 /* ErrorAlert.swift */; };
+		AA0000000000000000000701 /* RecentRowThumb.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000700 /* RecentRowThumb.swift */; };
+		AA0000000000000000000703 /* AppleMusicSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000702 /* AppleMusicSearch.swift */; };
+		AA0000000000000000000704 /* AppleMusicSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000702 /* AppleMusicSearch.swift */; };
+		AA0000000000000000000706 /* ExternalLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000705 /* ExternalLink.swift */; };
+		AA0000000000000000000707 /* ExternalLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000705 /* ExternalLink.swift */; };
+		AA0000000000000000000709 /* RankedRowLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000708 /* RankedRowLabel.swift */; };
+		AA000000000000000000070A /* RankedRowLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000708 /* RankedRowLabel.swift */; };
+		AA000000000000000000070C /* CollageRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000070B /* CollageRenderer.swift */; };
+		AA000000000000000000070D /* CollageRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000070B /* CollageRenderer.swift */; };
+		AA000000000000000000070F /* CollageShareButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000070E /* CollageShareButton.swift */; };
+		AA0000000000000000000710 /* CollageShareButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000070E /* CollageShareButton.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -255,6 +266,12 @@
 		AA000000000000000000042E /* BrowseDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowseDestination.swift; sourceTree = "<group>"; };
 		AA0000000000000000000500 /* BrowsePreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowsePreviews.swift; sourceTree = "<group>"; };
 		AA0000000000000000000600 /* ErrorAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ErrorAlert.swift; sourceTree = "<group>"; };
+		AA0000000000000000000700 /* RecentRowThumb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentRowThumb.swift; sourceTree = "<group>"; };
+		AA0000000000000000000702 /* AppleMusicSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleMusicSearch.swift; sourceTree = "<group>"; };
+		AA0000000000000000000705 /* ExternalLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalLink.swift; sourceTree = "<group>"; };
+		AA0000000000000000000708 /* RankedRowLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RankedRowLabel.swift; sourceTree = "<group>"; };
+		AA000000000000000000070B /* CollageRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollageRenderer.swift; sourceTree = "<group>"; };
+		AA000000000000000000070E /* CollageShareButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollageShareButton.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -317,6 +334,7 @@
 		AA0000000000000000000005 /* macOS */ = {
 			isa = PBXGroup;
 			children = (
+				AA0000000000000000000700 /* RecentRowThumb.swift */,
 				AA0000000000000000000036 /* Info.plist */,
 				AA0000000000000000000072 /* App.swift */,
 				AA0000000000000000000074 /* ArtworkProvider.swift */,
@@ -339,6 +357,7 @@
 		AA0000000000000000000006 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
+				AA0000000000000000000702 /* AppleMusicSearch.swift */,
 				AA0000000000000000000037 /* AppIcon.icon */,
 				AA0000000000000000000248 /* ListenBrainzPages */,
 				AA0000000000000000000032 /* Assets.xcassets */,
@@ -401,6 +420,10 @@
 		AA0000000000000000000248 /* ListenBrainzPages */ = {
 			isa = PBXGroup;
 			children = (
+				AA000000000000000000070E /* CollageShareButton.swift */,
+				AA000000000000000000070B /* CollageRenderer.swift */,
+				AA0000000000000000000708 /* RankedRowLabel.swift */,
+				AA0000000000000000000705 /* ExternalLink.swift */,
 				AA0000000000000000000600 /* ErrorAlert.swift */,
 				AA0000000000000000000302 /* EnvironmentValues+PageDataCache.swift */,
 				AA0000000000000000000300 /* PageDataCache.swift */,
@@ -562,6 +585,11 @@
 				AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */,
 				AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */,
 				AA0000000000000000000069 /* HistoryView.swift in Sources */,
+				AA0000000000000000000710 /* CollageShareButton.swift in Sources */,
+				AA000000000000000000070D /* CollageRenderer.swift in Sources */,
+				AA000000000000000000070A /* RankedRowLabel.swift in Sources */,
+				AA0000000000000000000707 /* ExternalLink.swift in Sources */,
+				AA0000000000000000000704 /* AppleMusicSearch.swift in Sources */,
 				AA0000000000000000000602 /* ErrorAlert.swift in Sources */,
 				AA0000000000000000000501 /* BrowsePreviews.swift in Sources */,
 				AA000000000000000000042F /* BrowseDestination.swift in Sources */,
@@ -634,6 +662,12 @@
 				AA0000000000000000000075 /* ArtworkProvider.swift in Sources */,
 				AA0000000000000000000077 /* EditScrobbleView.swift in Sources */,
 				AA0000000000000000000079 /* MenuView.swift in Sources */,
+				AA000000000000000000070F /* CollageShareButton.swift in Sources */,
+				AA000000000000000000070C /* CollageRenderer.swift in Sources */,
+				AA0000000000000000000709 /* RankedRowLabel.swift in Sources */,
+				AA0000000000000000000706 /* ExternalLink.swift in Sources */,
+				AA0000000000000000000703 /* AppleMusicSearch.swift in Sources */,
+				AA0000000000000000000701 /* RecentRowThumb.swift in Sources */,
 				AA0000000000000000000601 /* ErrorAlert.swift in Sources */,
 				AA0000000000000000000429 /* PageListStyle.swift in Sources */,
 				AA0000000000000000000303 /* EnvironmentValues+PageDataCache.swift in Sources */,

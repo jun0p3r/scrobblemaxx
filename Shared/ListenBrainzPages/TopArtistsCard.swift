@@ -12,7 +12,8 @@ struct TopArtistsCard: View {
             } content: { artists in
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(artists.enumerated()), id: \.element.id) { index, artist in
-                        RankedRow(rank: index + 1, title: artist.artistName, showsArt: false, count: artist.listenCount)
+                        RankedRow(rank: index + 1, title: artist.artistName, showsArt: false, count: artist.listenCount,
+                                      link: .artist(artist.artistMbid))
                     }
                 }
             }

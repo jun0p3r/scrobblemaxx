@@ -10,9 +10,10 @@ struct ListensBrowserView: View {
     @AppStorage("listensViewMode") private var viewMode: ListensViewMode = .list
     /// What the sidebar list has selected. It can briefly become `nil` (for example when the
     /// window gains or loses focus), so the detail pane follows `page` instead.
-    @State private var selection: BrowserPage? = .listens
+    @State private var selection: BrowserPage?
     /// The page on screen. Only changes for a real selection or back/forward.
-    @State private var page: BrowserPage = .listens
+    /// Stored so the window reopens on the page you last had open.
+    @AppStorage("listens.lastPage") private var page: BrowserPage = .listens
     @State private var cache = PageDataCache()
     @State private var reloadToken = 0
     @State private var backStack: [BrowserPage] = []
@@ -87,6 +88,10 @@ struct ListensBrowserView: View {
             // Pages cached for the previous account must not be shown for the new one.
             cache.removeAll()
             reloadToken += 1
+        }
+        .onAppear {
+            // Highlight the restored page in the sidebar.
+            selection = page
         }
         .onChange(of: selection) { newValue in
             followSelection(newValue)

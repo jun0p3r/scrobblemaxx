@@ -156,6 +156,19 @@ struct ClientAndCredentialsTests {
         #expect(ListenBrainzClient.normalizedBaseURL(from: "ftp://invalid.example.com") == nil)
     }
 
+    @Test("Recognizes a web page returned in place of API data")
+    func recognizesWebPages() throws {
+        let url = try #require(URL(string: "https://api.listenbrainz.org/1/stats"))
+        let html = try #require(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                                                headerFields: ["Content-Type": "text/html; charset=utf-8"]))
+        #expect(ListenBrainzClient.isWebPage(html, data: Data()))
+        let unlabeled = try #require(HTTPURLResponse(url: url, statusCode: 503, httpVersion: nil, headerFields: nil))
+        #expect(ListenBrainzClient.isWebPage(unlabeled, data: Data("  <!DOCTYPE html><html>".utf8)))
+        let json = try #require(HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil,
+                                                headerFields: ["Content-Type": "application/json"]))
+        #expect(!ListenBrainzClient.isWebPage(json, data: Data("{\"payload\": {}}".utf8)))
+    }
+
     @Test("Derives web profile URL for ListenBrainz and self-hosted servers")
     func profileURLs() {
         let official = ListenBrainzClient(baseURL: ListenBrainzClient.defaultEndpoint, token: "tok")

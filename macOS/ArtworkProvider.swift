@@ -32,7 +32,10 @@ final class ArtworkProvider {
         return cache
     }()
 
-    private var misses: Set<String> = []
+    /// Covers that couldn't be found, and when. They're skipped for `missRetryInterval`, then
+    /// looked up again, so a cover missed while offline doesn't stay missing until relaunch.
+    private var misses: [String: Date] = [:]
+    private static let missRetryInterval: TimeInterval = 15 * 60
     /// Coalesces concurrent network fetches for multiple tracks from the same album.
     private var inFlightRaw: [String: Task<Data?, Never>] = [:]
     private var lastfmAlbumArtUnavailable = false
@@ -122,7 +125,7 @@ final class ArtworkProvider {
         let key = Self.key(for: track)
 
         if let musicData, let img = await store(musicData, key: key, size: size, writeToDisk: true) { return img }
-        if misses.contains(key) { return nil }
+        if let missed = misses[key], Date.now.timeIntervalSince(missed) < Self.missRetryInterval { return nil }
 
         let task: Task<Data?, Never>
         if let existing = inFlightRaw[key] {
@@ -170,7 +173,7 @@ final class ArtworkProvider {
             downloaded = data
         }
         guard let data = downloaded else {
-            misses.insert(key)
+            misses[key] = .now
             return nil
         }
         let directory = dir
