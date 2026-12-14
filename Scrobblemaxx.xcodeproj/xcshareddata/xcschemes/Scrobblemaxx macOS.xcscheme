@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA000000000000000000000D"
                BuildableName = "Scrobblemaxx.app"
+               BlueprintName = "Scrobblemaxx macOS"
                ReferencedContainer = "container:Scrobblemaxx.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -38,6 +39,7 @@
       ignoresPersistentStateOnLaunch = "NO"
       debugDocumentVersioning = "YES"
       debugServiceExtension = "internal"
+      enableGPUValidationMode = "1"
       allowLocationSimulation = "YES"
       queueDebuggingEnabled = "No">
       <BuildableProductRunnable
@@ -46,6 +48,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA000000000000000000000D"
             BuildableName = "Scrobblemaxx.app"
+            BlueprintName = "Scrobblemaxx macOS"
             ReferencedContainer = "container:Scrobblemaxx.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -62,6 +65,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA000000000000000000000D"
             BuildableName = "Scrobblemaxx.app"
+            BlueprintName = "Scrobblemaxx macOS"
             ReferencedContainer = "container:Scrobblemaxx.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

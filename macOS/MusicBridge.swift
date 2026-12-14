@@ -44,6 +44,18 @@ final class MusicBridge: @unchecked Sendable {
         !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music").isEmpty
     }
 
+    /// True when the kernel boot args (e.g. OpenCore/Hackintosh `amfi_get_out_of_my_way=0x1`) make
+    /// macOS deny Automation without ever showing the prompt. Reads `kern.bootargs`, which needs no
+    /// privileges and shows no prompt; returns false if it can't be read.
+    static var automationPromptsSuppressed: Bool {
+        var size = 0
+        guard sysctlbyname("kern.bootargs", nil, &size, nil, 0) == 0, size > 0 else { return false }
+        var buffer = [UInt8](repeating: 0, count: size)
+        guard sysctlbyname("kern.bootargs", &buffer, &size, nil, 0) == 0 else { return false }
+        let bootArgs = String(decoding: buffer.prefix(min(size, buffer.count)).prefix { $0 != 0 }, as: UTF8.self)
+        return BootArgs.suppressesAutomationPrompts(bootArgs)
+    }
+
     private func run(_ command: String) -> NSAppleEventDescriptor? {
         guard Self.isMusicRunning, !denied else { return nil }
         let source = """

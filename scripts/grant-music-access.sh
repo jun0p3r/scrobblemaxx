@@ -40,4 +40,16 @@ fi
 killall tccd 2>/dev/null || true
 
 echo "Done: Scrobblemaxx may now control Music."
-echo "Restart the app:  pkill -x Scrobblemaxx; open \"$(cd "$(dirname "$0")/.." && pwd)/build/Scrobblemaxx.app\""
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+case "$SCRIPT_DIR" in
+    # Run from inside the app bundle (the Setup Assistant's "Copy Command").
+    *.app/Contents/Resources) APP_PATH="${SCRIPT_DIR%/Contents/Resources}" ;;
+    *)
+        if [ -d "/Applications/Scrobblemaxx.app" ]; then
+            APP_PATH="/Applications/Scrobblemaxx.app"
+        else
+            APP_PATH="$(cd "$SCRIPT_DIR/.." && pwd)/build/Scrobblemaxx.app"
+        fi
+        ;;
+esac
+echo "Restart the app:  pkill -x Scrobblemaxx; open \"$APP_PATH\""

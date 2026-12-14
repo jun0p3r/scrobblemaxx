@@ -13,6 +13,7 @@
 		AA0000000000000000000034 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000032 /* Assets.xcassets */; };
 		AA0000000000000000000038 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000037 /* AppIcon.icon */; };
 		AA0000000000000000000039 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000037 /* AppIcon.icon */; };
+		AA0000000000000000000087 /* grant-music-access.sh in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000086 /* grant-music-access.sh */; };
 		AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000064 /* AccountsSettingsView.swift */; };
 		AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000066 /* EditScrobbleSheet.swift */; };
 		AA0000000000000000000069 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000068 /* HistoryView.swift */; };
@@ -37,6 +38,7 @@
 		AA000000000000000000000B /* Scrobblemaxx.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Scrobblemaxx.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000000032 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000000037 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		AA0000000000000000000086 /* grant-music-access.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = "grant-music-access.sh"; sourceTree = "<group>"; };
 		AA0000000000000000000035 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000000036 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000000064 /* AccountsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsSettingsView.swift; sourceTree = "<group>"; };
@@ -84,6 +86,7 @@
 				AA0000000000000000000005 /* macOS */,
 				AA0000000000000000000004 /* iOS */,
 				AA0000000000000000000006 /* Shared */,
+				AA0000000000000000000088 /* scripts */,
 				AA0000000000000000000003 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -137,6 +140,14 @@
 				AA0000000000000000000032 /* Assets.xcassets */,
 			);
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000088 /* scripts */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000000086 /* grant-music-access.sh */,
+			);
+			path = scripts;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -230,6 +241,7 @@
 			files = (
 				AA0000000000000000000039 /* AppIcon.icon in Resources */,
 				AA0000000000000000000034 /* Assets.xcassets in Resources */,
+				AA0000000000000000000087 /* grant-music-access.sh in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

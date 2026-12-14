@@ -176,10 +176,10 @@ struct MenuView: View {
     private var progress: some View {
         if let track = engine.currentTrack, track.duration > 0 {
             VStack(alignment: .leading, spacing: 8) {
-                TrackProgressBar(position: engine.position,
-                                 duration: track.duration,
-                                 marker: engine.thresholdFraction,
-                                 scrobbled: engine.currentScrobbled)
+                LiveProgressBar(clock: engine.clock,
+                                duration: track.duration,
+                                marker: engine.thresholdFraction,
+                                scrobbled: engine.currentScrobbled)
                     .opacity(engine.enabled ? 1 : 0.5)
                     .shadow(color: .black.opacity(useArtwork ? 0.45 : 0), radius: 3)
                 if engine.musicAccess == .denied {
@@ -391,6 +391,20 @@ struct MenuView: View {
         case .ignored: return "Ignored by service"
         case .rejected: return "Rejected by service"
         }
+    }
+}
+
+// MARK: - Live progress
+
+/// Observes only the playback clock, so position ticks redraw the bar and nothing else.
+private struct LiveProgressBar: View {
+    @ObservedObject var clock: PlaybackClock
+    let duration: TimeInterval
+    let marker: Double?
+    let scrobbled: Bool
+
+    var body: some View {
+        TrackProgressBar(position: clock.position, duration: duration, marker: marker, scrobbled: scrobbled)
     }
 }
 

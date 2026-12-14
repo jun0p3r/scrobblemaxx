@@ -24,6 +24,7 @@ struct OnboardingView: View {
 
     // Music access step state
     @State private var checkingMusic = false
+    @State private var copiedGrantCommand = false
 
     // Ready step state
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -36,6 +37,20 @@ struct OnboardingView: View {
     private static let windowHeight: CGFloat = 490
     private static let automationSettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
     private static let lastfmAPIAccountURL = URL(string: "https://www.last.fm/api/account/create")
+    private static let grantMusicAccessScriptURL = URL(string: "https://github.com/jun0p3r/scrobblemaxx/blob/main/scripts/grant-music-access.sh")
+    private static let fullDiskAccessSettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+    /// Boot args can't change while the app runs, so read them once.
+    private static let automationPromptsSuppressed = MusicBridge.automationPromptsSuppressed
+    /// Terminal command that runs the bundled grant script, or nil if it's missing from the bundle.
+    /// The path is single-quoted so spaces or quotes in the app's location can't break the command.
+    private static let grantMusicAccessCommand: String? = {
+        guard let path = Bundle.main.url(forResource: "grant-music-access", withExtension: "sh")?.path else { return nil }
+        return "bash '\(path.replacingOccurrences(of: "'", with: #"'\''"#))'"
+    }()
+
+    private var showsGrantScriptInstructions: Bool {
+        engine.musicAccess == .denied && Self.automationPromptsSuppressed
+    }
 
     enum Step: Int, CaseIterable {
         case welcome, accounts, musicAccess, ready
@@ -457,12 +472,15 @@ struct OnboardingView: View {
         VStack(spacing: 18) {
             Spacer(minLength: 4)
 
-            Image(systemName: musicAccessIcon)
-                .font(.system(size: 42, weight: .medium))
-                .foregroundStyle(musicAccessTint)
-                .frame(width: 72, height: 72)
-                .background(musicAccessTint.opacity(0.12), in: Circle())
-                .accessibilityHidden(true)
+            // The script instructions need the room; the card already carries a warning icon.
+            if !showsGrantScriptInstructions {
+                Image(systemName: musicAccessIcon)
+                    .font(.system(size: 42, weight: .medium))
+                    .foregroundStyle(musicAccessTint)
+                    .frame(width: 72, height: 72)
+                    .background(musicAccessTint.opacity(0.12), in: Circle())
+                    .accessibilityHidden(true)
+            }
 
             VStack(spacing: 5) {
                 Text("Allow Apple Music Access")
@@ -508,6 +526,88 @@ struct OnboardingView: View {
         }
     }
 
+    /// Hackintosh/OCLP: macOS denies Automation without prompting, so walk the user through
+    /// running the bundled grant script themselves. The app never runs it or touches TCC.
+    private var grantScriptInstructions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .accessibilityHidden(true)
+                Text("macOS can’t show the permission prompt on this Mac")
+                    .font(.headline)
+            }
+            Text("This Mac’s boot settings (common on OpenCore/Hackintosh setups) stop macOS from asking for Automation access, so Scrobblemaxx can’t appear under Privacy & Security → Automation. A script included with Scrobblemaxx can allow it instead:")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let command = Self.grantMusicAccessCommand {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("1. Give Terminal Full Disk Access in Privacy & Security.")
+                    Text("2. Copy the command below, paste it into Terminal and press Return.")
+                    Text("3. Come back here and click Check Again.")
+                }
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: 8) {
+                    Text(command)
+                        .font(.system(.caption, design: .monospaced))
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .textSelection(.enabled)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 5)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                        .help(command)
+                    Button {
+                        copyGrantCommand(command)
+                    } label: {
+                        Label(copiedGrantCommand ? "Copied" : "Copy Command",
+                              systemImage: copiedGrantCommand ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
+                Text("The script adds the same record macOS creates when you click Allow, for Scrobblemaxx controlling Music only. To undo it, turn Music off for Scrobblemaxx under Privacy & Security → Automation.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            HStack {
+                Spacer()
+                if Self.grantMusicAccessCommand == nil {
+                    Button("Show Instructions…") {
+                        if let url = Self.grantMusicAccessScriptURL {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                } else {
+                    Button("Open Full Disk Access…") {
+                        if let url = Self.fullDiskAccessSettingsURL {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+                Button("Check Again") { requestMusicAccess(ask: false) }
+                    .disabled(checkingMusic)
+            }
+        }
+    }
+
+    private func copyGrantCommand(_ command: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(command, forType: .string)
+        copiedGrantCommand = true
+        Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            copiedGrantCommand = false
+        }
+    }
+
     @ViewBuilder
     private var musicAccessCardContent: some View {
         switch engine.musicAccess {
@@ -525,6 +625,9 @@ struct OnboardingView: View {
                 }
                 Spacer()
             }
+
+        case .denied where Self.automationPromptsSuppressed:
+            grantScriptInstructions
 
         case .denied:
             VStack(alignment: .leading, spacing: 12) {

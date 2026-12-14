@@ -17,6 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "AA000000000000000000000C"
                BuildableName = "Scrobblemaxx.app"
+               BlueprintName = "Scrobblemaxx iOS"
                ReferencedContainer = "container:Scrobblemaxx.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,6 +47,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA000000000000000000000C"
             BuildableName = "Scrobblemaxx.app"
+            BlueprintName = "Scrobblemaxx iOS"
             ReferencedContainer = "container:Scrobblemaxx.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -62,6 +64,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "AA000000000000000000000C"
             BuildableName = "Scrobblemaxx.app"
+            BlueprintName = "Scrobblemaxx iOS"
             ReferencedContainer = "container:Scrobblemaxx.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

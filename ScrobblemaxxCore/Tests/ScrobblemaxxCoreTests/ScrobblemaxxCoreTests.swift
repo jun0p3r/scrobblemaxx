@@ -178,3 +178,38 @@ struct ClientAndCredentialsTests {
         #expect(creds.listenBrainzURL.isEmpty)
     }
 }
+
+@Suite("BootArgs")
+struct BootArgsTests {
+    @Test("Ordinary boot args don't suppress Automation prompts")
+    func ordinaryBootArgs() {
+        #expect(!BootArgs.suppressesAutomationPrompts(""))
+        #expect(!BootArgs.suppressesAutomationPrompts("-v keepsyms=1"))
+    }
+
+    @Test("amfi_get_out_of_my_way suppresses prompts only when nonzero")
+    func amfiGetOutOfMyWay() {
+        #expect(BootArgs.suppressesAutomationPrompts("amfi_get_out_of_my_way=0x1"))
+        #expect(!BootArgs.suppressesAutomationPrompts("amfi_get_out_of_my_way=0"))
+    }
+
+    @Test("amfi suppresses prompts only when bit 0x80 is set, hex or decimal")
+    func amfiBitmask() {
+        #expect(BootArgs.suppressesAutomationPrompts("amfi=0x80"))
+        #expect(!BootArgs.suppressesAutomationPrompts("amfi=0x40"))
+        #expect(BootArgs.suppressesAutomationPrompts("amfi=128"))
+    }
+
+    @Test("Malformed tokens are ignored")
+    func malformedTokens() {
+        #expect(!BootArgs.suppressesAutomationPrompts("amfi="))
+        #expect(!BootArgs.suppressesAutomationPrompts("amfi=zz"))
+    }
+
+    @Test("Detects a real-world OpenCore boot-args string")
+    func realWorldOpenCore() {
+        #expect(BootArgs.suppressesAutomationPrompts(
+            "-v debug=0x100 keepsyms=1 amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0"
+        ))
+    }
+}
