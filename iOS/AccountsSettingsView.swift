@@ -17,6 +17,7 @@ struct AccountsSettingsView: View {
     @State private var apiSecret = ""
     @State private var lastfmBusy = false
     @State private var confirmResetBaseline = false
+    @State private var reminderError: String?
 
     private var coordinator: ScrobbleCoordinator { scanner.coordinator }
 
@@ -28,6 +29,7 @@ struct AccountsSettingsView: View {
                 scanningSection
             }
             .navigationTitle("Settings")
+            .errorAlert("Notifications Are Off", message: $reminderError)
             .onAppear {
                 lbToken = coordinator.credentials.listenBrainzToken
                 lbServerURL = coordinator.credentials.listenBrainzURL
@@ -185,12 +187,27 @@ struct AccountsSettingsView: View {
         .disabled(lastfmBusy)
     }
 
+    /// Turning reminders on asks for notification permission, so the toggle goes through the
+    /// scanner instead of binding to a stored value directly.
+    private var scanRemindersBinding: Binding<Bool> {
+        Binding {
+            scanner.scanRemindersEnabled
+        } set: { enabled in
+            Task {
+                if await !scanner.setScanReminders(enabled) {
+                    reminderError = String(localized: "Allow notifications for Scrobblemaxx in the Settings app to get scan reminders.")
+                }
+            }
+        }
+    }
+
     // MARK: - Scanning Preferences
 
     private var scanningSection: some View {
         Section {
             Toggle("Auto-scrobble on scan", isOn: $scanner.autoScrobbleOnScan)
             Toggle("Scan when opening app", isOn: $scanner.scanOnForeground)
+            Toggle("Remind me to scan", isOn: scanRemindersBinding)
             Button("Reset Play Count Baseline") {
                 confirmResetBaseline = true
             }
