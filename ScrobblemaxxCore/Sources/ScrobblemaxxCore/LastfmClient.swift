@@ -135,6 +135,12 @@ public struct LastfmClient: Sendable {
         _ = try await call("track.updateNowPlaying", params, sessionKey: sessionKey)
     }
 
+    /// Loves or unloves a track on the user's Last.fm profile.
+    public func setLoved(_ loved: Bool, track: Track, sessionKey: String) async throws {
+        let params = ["artist": track.artist, "track": track.title]
+        _ = try await call(loved ? "track.love" : "track.unlove", params, sessionKey: sessionKey)
+    }
+
     /// Scrobbles up to 50 tracks in one request. Returns, per item, whether Last.fm accepted it
     /// (it silently ignores e.g. timestamps older than 14 days).
     @discardableResult

@@ -34,6 +34,17 @@ extension ListenBrainzClient {
         try await submitFeedback(["recording_mbid": recordingMBID, "score": feedback.rawValue])
     }
 
+    /// Finds the MusicBrainz recording for an artist and title, so a track that hasn't been
+    /// listened to yet (like the one playing) can be loved. Returns `nil` when nothing matches.
+    public func lookupRecordingMBID(artist: String, title: String) async throws -> String? {
+        let request = try makeRequest(path: "/1/metadata/lookup/", method: "GET", query: [
+            URLQueryItem(name: "artist_name", value: artist),
+            URLQueryItem(name: "recording_name", value: title),
+        ])
+        let json = try await performJSON(request) as? [String: Any]
+        return json?["recording_mbid"] as? String
+    }
+
     private func submitFeedback(_ payload: [String: Any]) async throws {
         let body = try JSONSerialization.data(withJSONObject: payload)
         let request = try makeRequest(path: "/1/feedback/recording-feedback", method: "POST", body: body)

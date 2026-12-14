@@ -39,6 +39,17 @@ public final class ScrobbleCoordinator: ObservableObject {
     public var onStateChanged: (() -> Void)?
     public var onLastfmCredentialsChanged: (() -> Void)?
 
+    /// Tracks loved from the app since launch, keyed by `loveKey(for:)`.
+    @Published public private(set) var lovedTrackKeys: Set<String> = []
+
+    public func isLoved(_ track: Track) -> Bool {
+        lovedTrackKeys.contains(Self.loveKey(for: track))
+    }
+
+    private static func loveKey(for track: Track) -> String {
+        "\(track.artist.lowercased())|\(track.title.lowercased())"
+    }
+
     private var flushing = false
     private let defaults: UserDefaults
 
@@ -129,6 +140,40 @@ public final class ScrobbleCoordinator: ObservableObject {
     }
 
     // MARK: - Enqueue, Now Playing & Queue Flushing
+
+    /// Loves (or unloves) a track on every connected service. Returns a message describing
+    /// what went wrong, or `nil` when every service took it.
+    public func setLoved(_ loved: Bool, track: Track) async -> String? {
+        var problems: [String] = []
+        var anySucceeded = false
+
+        if let client = lastfmClient, let sessionKey = credentials.sessionKey {
+            do {
+                try await client.setLoved(loved, track: track, sessionKey: sessionKey)
+                anySucceeded = true
+            } catch {
+                problems.append("Last.fm: \(error.localizedDescription)")
+            }
+        }
+        if let client = listenBrainzClient {
+            do {
+                if let mbid = try await client.lookupRecordingMBID(artist: track.artist, title: track.title) {
+                    try await client.submitFeedback(loved ? .love : .none, recordingMBID: mbid)
+                    anySucceeded = true
+                } else {
+                    problems.append("ListenBrainz couldn't find this recording in MusicBrainz.")
+                }
+            } catch {
+                problems.append("ListenBrainz: \(error.localizedDescription)")
+            }
+        }
+
+        if anySucceeded {
+            let key = Self.loveKey(for: track)
+            if loved { lovedTrackKeys.insert(key) } else { lovedTrackKeys.remove(key) }
+        }
+        return problems.isEmpty ? nil : problems.joined(separator: "\n")
+    }
 
     public func sendNowPlaying(_ track: Track) {
         if let client = lastfmClient, let sk = credentials.sessionKey {
