@@ -102,6 +102,22 @@ struct ListenBrainzModelTests {
         #expect(ListeningActivity.currentPeriod(of: items, range: .allTime).count == 21)
     }
 
+    @Test("Quarter activity keeps all 3 months across quarter and year boundaries")
+    func quarterAcrossBoundaries() {
+        func month(_ year: Int, _ month: Int) -> ListeningActivity {
+            var calendar = Calendar(identifier: .gregorian)
+            calendar.timeZone = TimeZone(identifier: "UTC")!
+            let start = calendar.date(from: DateComponents(year: year, month: month, day: 15))!
+            let ts = Int(start.timeIntervalSince1970)
+            return ListeningActivity(fromTs: ts, toTs: ts + 86_399, timeRange: "\(year)-\(month)", listenCount: 1)
+        }
+        // Two quarters ending Jan 2026: Aug–Oct 2025 (previous) + Nov 2025–Jan 2026 (current).
+        let items = [month(2025, 8), month(2025, 9), month(2025, 10),
+                     month(2025, 11), month(2025, 12), month(2026, 1)]
+        let current = ListeningActivity.currentPeriod(of: items, range: .quarter)
+        #expect(current.map(\.timeRange) == ["2025-11", "2025-12", "2026-1"])
+    }
+
     @Test("Activity periods chart on their own calendar day in any time zone")
     func localStart() {
         let december1UTC = ListeningActivity(fromTs: 1_796_083_200, toTs: 1_796_169_599, timeRange: "Dec 1", listenCount: 3)

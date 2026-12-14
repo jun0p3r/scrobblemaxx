@@ -7,15 +7,23 @@ import UIKit
 @MainActor
 final class LibraryArtworkCache {
     static let shared = LibraryArtworkCache()
-    private var images: [String: UIImage] = [:]
+    private let images: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 300
+        return cache
+    }()
     private var misses = Set<String>()
 
     func image(for track: Track, side: Double) async -> UIImage? {
         let key = "\(track.artist.lowercased())|\(track.title.lowercased())"
-        if let cached = images[key] { return cached }
+        if let cached = images.object(forKey: key as NSString) { return cached }
         guard !misses.contains(key), MPMediaLibrary.authorizationStatus() == .authorized else { return nil }
         let found = await Self.queryLibrary(title: track.title, artist: track.artist, side: side)
-        if let found { images[key] = found } else { misses.insert(key) }
+        if let found {
+            images.setObject(found, forKey: key as NSString)
+        } else {
+            misses.insert(key)
+        }
         return found
     }
 

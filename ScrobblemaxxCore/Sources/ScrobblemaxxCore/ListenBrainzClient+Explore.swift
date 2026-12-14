@@ -115,11 +115,11 @@ extension ListenBrainzClient {
 
     // MARK: Decoding
 
-    static let decoder: JSONDecoder = {
+    static var decoder: JSONDecoder {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
         return decoder
-    }()
+    }
 
     /// GETs `path` and decodes the JSON found at `keys`. Returns `nil` when the server answers
     /// 204 (stats not calculated yet) or the keys are missing.

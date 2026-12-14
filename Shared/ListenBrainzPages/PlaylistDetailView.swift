@@ -17,7 +17,7 @@ struct PlaylistDetailView: View {
                         .foregroundStyle(.secondary)
                         .padding(.vertical, 4)
                 }
-                ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
+                ForEach(Array(tracks.enumerated()), id: \.offset) { index, track in
                     PlaylistTrackRow(number: index + 1, track: track)
                 }
             }

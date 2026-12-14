@@ -39,6 +39,8 @@ public final class ListensBrowserModel: ObservableObject {
     public let coordinator: ScrobbleCoordinator
     private var subscriptions = Set<AnyCancellable>()
     private var isSample = false
+    private var loadGeneration = 0
+    private var inFlightFeedback = Set<String>()
     private static let pageSize = 100
 
     public init(coordinator: ScrobbleCoordinator) {
@@ -63,11 +65,14 @@ public final class ListensBrowserModel: ObservableObject {
 
     private func accountDidChange() {
         guard !isSample else { return }
+        loadGeneration += 1
         remote = []
         feedback = [:]
         serverCount = nil
         errorMessage = nil
+        alertMessage = nil
         reachedEnd = false
+        inFlightFeedback.removeAll()
         Task { await reload() }
     }
 
@@ -93,26 +98,40 @@ public final class ListensBrowserModel: ObservableObject {
 
     public func reload() async {
         guard !isSample else { return }
+        loadGeneration += 1
+        let generation = loadGeneration
         guard let client = coordinator.listenBrainzClient,
               let username = coordinator.credentials.listenBrainzUsername
         else {
             remote = []
+            feedback = [:]
             serverCount = nil
+            errorMessage = nil
             reachedEnd = true
+            isLoading = false
             return
         }
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer {
+            if generation == loadGeneration { isLoading = false }
+        }
         do {
             async let page = client.listens(username: username, count: Self.pageSize)
             async let count = try? client.listenCount(username: username)
             let listens = try await page
+            let total = await count
+            guard generation == loadGeneration else { return }
             remote = listens
-            serverCount = await count
+            serverCount = total
             reachedEnd = listens.count < Self.pageSize
-            await loadFeedback(for: listens, client: client, username: username)
+            await loadFeedback(for: listens, client: client, username: username, generation: generation, replace: true)
+        } catch is CancellationError {
+            return
+        } catch let error as URLError where error.code == .cancelled {
+            return
         } catch {
+            guard generation == loadGeneration else { return }
             errorMessage = error.localizedDescription
             if !remote.isEmpty { alertMessage = error.localizedDescription }
         }
@@ -124,21 +143,35 @@ public final class ListensBrowserModel: ObservableObject {
               let username = coordinator.credentials.listenBrainzUsername,
               let oldest = remote.last?.listenedAt
         else { return }
+        let generation = loadGeneration
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            if generation == loadGeneration { isLoading = false }
+        }
         do {
             let listens = try await client.listens(username: username, before: oldest, count: Self.pageSize)
+            guard generation == loadGeneration else { return }
             remote.append(contentsOf: listens)
             reachedEnd = listens.count < Self.pageSize
-            await loadFeedback(for: listens, client: client, username: username)
+            await loadFeedback(for: listens, client: client, username: username, generation: generation, replace: false)
+        } catch is CancellationError {
+            return
+        } catch let error as URLError where error.code == .cancelled {
+            return
         } catch {
+            guard generation == loadGeneration else { return }
             alertMessage = error.localizedDescription
         }
     }
 
     /// Sets love/hate on a server listen. Tapping the active value again clears it.
     public func toggleFeedback(_ value: ListenFeedback, for entry: ListenEntry) async {
-        guard let msid = entry.recordingMSID, let client = coordinator.listenBrainzClient else { return }
+        guard let msid = entry.recordingMSID,
+              let client = coordinator.listenBrainzClient,
+              !inFlightFeedback.contains(msid)
+        else { return }
+        inFlightFeedback.insert(msid)
+        defer { inFlightFeedback.remove(msid) }
         let previous = feedback[msid] ?? .none
         let next: ListenFeedback = previous == value ? .none : value
         feedback[msid] = next
@@ -203,15 +236,31 @@ public final class ListensBrowserModel: ObservableObject {
         visibleEntries = ListensQuery.apply(entries, search: searchText, filter: filter).sorted(using: sortOrder)
     }
 
-    private func loadFeedback(for listens: [RemoteListen], client: ListenBrainzClient, username: String) async {
+    private func loadFeedback(
+        for listens: [RemoteListen],
+        client: ListenBrainzClient,
+        username: String,
+        generation: Int,
+        replace: Bool
+    ) async {
         let ids = Array(Set(listens.compactMap(\.recordingMSID)))
-        guard !ids.isEmpty else { return }
+        var fetched: [String: ListenFeedback] = [:]
         // Keep the query string well under typical URL length limits.
         for start in stride(from: 0, to: ids.count, by: 50) {
             let chunk = Array(ids[start..<min(start + 50, ids.count)])
-            if let result = try? await client.feedback(username: username, recordingMSIDs: chunk) {
-                feedback.merge(result) { _, new in new }
+            do {
+                let result = try await client.feedback(username: username, recordingMSIDs: chunk)
+                fetched.merge(result) { _, new in new }
+            } catch {
+                if replace { return }
+                continue
             }
+        }
+        guard generation == loadGeneration else { return }
+        if replace {
+            feedback = fetched
+        } else if !fetched.isEmpty {
+            feedback.merge(fetched) { _, new in new }
         }
     }
 }

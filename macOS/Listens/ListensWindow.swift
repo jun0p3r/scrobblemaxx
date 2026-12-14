@@ -11,7 +11,10 @@ enum ListensWindow {
     static func open(_ openWindow: OpenWindowAction? = nil) {
         if let openWindow { opener = openWindow }
         if let existing = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix(id) == true }),
-           existing.isVisible {
+           existing.isVisible || existing.isMiniaturized {
+            if existing.isMiniaturized {
+                existing.deminiaturize(nil)
+            }
             existing.makeKeyAndOrderFront(nil)
         } else {
             opener?(id: id)

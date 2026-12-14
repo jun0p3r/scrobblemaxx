@@ -64,6 +64,7 @@ struct ListensBrowserView: View {
             }
             ToolbarItem(placement: .primaryAction) {
                 ListensFilterMenu(model: model, canSendWaiting: !engine.queue.isEmpty)
+                    .disabled(page != .listens)
             }
             ToolbarItem(placement: .primaryAction) {
                 Button(action: reloadPage) { Label("Reload", systemImage: "arrow.clockwise") }

@@ -32,7 +32,7 @@ struct CoverArtCollagePage: View {
                     .map { $0 }
             } content: { albums in
                 GeometryReader { proxy in
-                    let side = min(proxy.size.width, proxy.size.height) - 32
+                    let side = max(0, min(proxy.size.width, proxy.size.height) - 32)
                     let cell = side / Double(size)
                     LazyVGrid(columns: Array(repeating: GridItem(.fixed(cell), spacing: 0), count: size), spacing: 0) {
                         ForEach(albums) { album in

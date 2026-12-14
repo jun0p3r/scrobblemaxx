@@ -34,17 +34,21 @@ public struct ListeningActivity: Decodable, Hashable, Identifiable, Sendable {
         calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
         calendar.firstWeekday = 2 // ListenBrainz weeks start on Monday.
 
+        if range == .quarter {
+            let latestMonth = calendar.dateComponents([.year, .month], from: latest.start)
+            if let monthStart = calendar.date(from: latestMonth),
+               let quarterStart = calendar.date(byAdding: .month, value: -2, to: monthStart) {
+                return items.filter { $0.start >= quarterStart }.sorted { $0.fromTs < $1.fromTs }
+            }
+        }
+
         let components: [Calendar.Component] = switch range {
         case .thisWeek, .week: [.yearForWeekOfYear, .weekOfYear]
         case .thisMonth, .month: [.year, .month]
         case .quarter, .thisYear, .year, .allTime: [.year]
         }
         let key = { (item: ListeningActivity) -> [Int] in
-            var values = components.map { calendar.component($0, from: item.start) }
-            if range == .quarter {
-                values.append(((calendar.component(.month, from: item.start)) - 1) / 3)
-            }
-            return values
+            components.map { calendar.component($0, from: item.start) }
         }
         let current = key(latest)
         return items.filter { key($0) == current }.sorted { $0.fromTs < $1.fromTs }
