@@ -9,7 +9,7 @@ struct PlaylistsPage: View {
     var body: some View {
         NavigationStack {
             AsyncContent(
-                id: createdFor,
+                key: createdFor ? "playlists.createdFor" : "playlists.own",
                 emptyMessage: createdFor
                     ? "ListenBrainz makes weekly playlists once it knows your taste."
                     : "Playlists you make on ListenBrainz will show up here."

@@ -25,7 +25,7 @@ struct YearInMusicPage: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            AsyncContent(id: year, emptyMessage: "No Year in Music report for \(String(year)).", isEmpty: { _ in false }) {
+            AsyncContent(key: "yearInMusic.\(year)", emptyMessage: "No Year in Music report for \(String(year)).", isEmpty: { _ in false }) {
                 try await session.client.yearInMusic(username: session.username, year: year)
             } content: { report in
                 ScrollView {

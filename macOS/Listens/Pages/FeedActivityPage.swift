@@ -6,7 +6,7 @@ struct FeedActivityPage: View {
     let session: ListenBrainzSession
 
     var body: some View {
-        AsyncContent(id: session.username, emptyMessage: "Follow people on ListenBrainz to see what they're listening to.") {
+        AsyncContent(key: "feed.\(session.username)", emptyMessage: "Follow people on ListenBrainz to see what they're listening to.") {
             try await session.client.feedEvents(username: session.username)
         } content: { events in
             List(events, id: \.stableID) { event in

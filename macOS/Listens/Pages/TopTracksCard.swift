@@ -7,7 +7,7 @@ struct TopTracksCard: View {
 
     var body: some View {
         StatsCard(title: "Top Tracks") {
-            AsyncContent(id: range, emptyMessage: "No track stats yet.") {
+            AsyncContent(key: "stats.tracks.\(range.rawValue)", emptyMessage: "No track stats yet.") {
                 try await session.client.topRecordings(username: session.username, range: range, count: 10)
             } content: { tracks in
                 VStack(alignment: .leading, spacing: 8) {

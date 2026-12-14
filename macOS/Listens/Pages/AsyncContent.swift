@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// Loads a value when shown (and again whenever `id` changes), showing progress, an error,
-/// or an empty message until there is something to display.
+/// Loads a value when shown (and again whenever `key` changes), showing progress, an error,
+/// or an empty message until there is something to display. Results are kept in the window's
+/// `PageDataCache` under `key`, so the key must name both the data and its parameters.
 struct AsyncContent<Value, Content: View>: View {
-    let id: AnyHashable
+    let key: String
     let emptyMessage: String
     let isEmpty: (Value) -> Bool
     let load: () async throws -> Value?
     @ViewBuilder let content: (Value) -> Content
 
+    @Environment(\.pageDataCache) private var cache
     @State private var phase = Phase.loading
 
     private enum Phase {
@@ -32,17 +34,19 @@ struct AsyncContent<Value, Content: View>: View {
                 PageMessage(symbol: "exclamationmark.triangle", title: "Couldn't Load", message: message)
             }
         }
-        .task(id: id) { await run() }
+        .task(id: key) { await run() }
     }
 
     private func run() async {
+        if let cached = cache?.lookup(key), cached.hit {
+            show(cached.value as? Value)
+            return
+        }
         phase = .loading
         do {
-            if let value = try await load(), !isEmpty(value) {
-                phase = .loaded(value)
-            } else {
-                phase = .empty
-            }
+            let value = try await load()
+            cache?.store(value, for: key)
+            show(value)
         } catch is CancellationError {
             return
         } catch let error as URLError where error.code == .cancelled {
@@ -51,15 +55,23 @@ struct AsyncContent<Value, Content: View>: View {
             phase = .failed(error.localizedDescription)
         }
     }
+
+    private func show(_ value: Value?) {
+        if let value, !isEmpty(value) {
+            phase = .loaded(value)
+        } else {
+            phase = .empty
+        }
+    }
 }
 
 extension AsyncContent where Value: Collection {
     init(
-        id: AnyHashable,
+        key: String,
         emptyMessage: String,
         load: @escaping () async throws -> Value?,
         @ViewBuilder content: @escaping (Value) -> Content
     ) {
-        self.init(id: id, emptyMessage: emptyMessage, isEmpty: { $0.isEmpty }, load: load, content: content)
+        self.init(key: key, emptyMessage: emptyMessage, isEmpty: { $0.isEmpty }, load: load, content: content)
     }
 }

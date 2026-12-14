@@ -6,7 +6,7 @@ struct SimilarUsersPage: View {
     let session: ListenBrainzSession
 
     var body: some View {
-        AsyncContent(id: session.username, emptyMessage: "ListenBrainz needs more listens before it can find similar users.") {
+        AsyncContent(key: "similarUsers.\(session.username)", emptyMessage: "ListenBrainz needs more listens before it can find similar users.") {
             try await session.client.similarUsers(username: session.username)
         } content: { users in
             List(users.sorted { $0.similarity > $1.similarity }) { user in

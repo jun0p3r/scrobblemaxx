@@ -8,7 +8,7 @@ struct SimilarArtistsList: View {
     let artistName: String
 
     var body: some View {
-        AsyncContent(id: artistMBID, emptyMessage: "No similar artists known for \(artistName).") {
+        AsyncContent(key: "similarArtists.\(artistMBID)", emptyMessage: "No similar artists known for \(artistName).") {
             Array(try await ListenBrainzClient.similarArtists(to: artistMBID).prefix(40))
         } content: { artists in
             let strongest = Double(artists.map(\.score).max() ?? 1)

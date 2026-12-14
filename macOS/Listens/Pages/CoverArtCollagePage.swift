@@ -24,7 +24,7 @@ struct CoverArtCollagePage: View {
                 .pickerStyle(.segmented)
                 .fixedSize()
             }
-            AsyncContent(id: [range.rawValue, String(size)], emptyMessage: "No album stats with cover art for this range yet.") {
+            AsyncContent(key: "collage.\(range.rawValue).\(size)", emptyMessage: "No album stats with cover art for this range yet.") {
                 // Ask for extra so albums without art can be skipped and the grid still fills.
                 try await session.client.topReleaseGroups(username: session.username, range: range, count: size * size * 2)
                     .filter { $0.coverArt != nil }

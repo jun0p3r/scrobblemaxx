@@ -7,7 +7,7 @@ struct MusicNeighborhoodPage: View {
     @State private var selectedArtist: TopArtist?
 
     var body: some View {
-        AsyncContent(id: session.username, emptyMessage: "ListenBrainz needs some stats about you first.") {
+        AsyncContent(key: "neighborhood.topArtists.\(session.username)", emptyMessage: "ListenBrainz needs some stats about you first.") {
             try await session.client.topArtists(username: session.username, range: .allTime, count: 25)
                 .filter { $0.artistMbid != nil }
         } content: { artists in

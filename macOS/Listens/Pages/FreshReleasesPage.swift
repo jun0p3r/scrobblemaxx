@@ -17,7 +17,7 @@ struct FreshReleasesPage: View {
                 }
                 .fixedSize()
             }
-            AsyncContent(id: days, emptyMessage: "No releases in that window.") {
+            AsyncContent(key: "freshReleases.\(days)", emptyMessage: "No releases in that window.") {
                 try await session.client.freshReleases(days: days)
             } content: { releases in
                 ScrollView {

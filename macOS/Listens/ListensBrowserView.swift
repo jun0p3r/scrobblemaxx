@@ -8,7 +8,13 @@ struct ListensBrowserView: View {
     @StateObject private var model: ListensBrowserModel
 
     @AppStorage("listensViewMode") private var viewMode: ListensViewMode = .list
-    @State private var page: BrowserPage? = .listens
+    /// What the sidebar list has selected. It can briefly become `nil` (for example when the
+    /// window gains or loses focus), so the detail pane follows `page` instead.
+    @State private var selection: BrowserPage? = .listens
+    /// The page on screen. Only changes for a real selection or back/forward.
+    @State private var page: BrowserPage = .listens
+    @State private var cache = PageDataCache()
+    @State private var reloadToken = 0
     @State private var backStack: [BrowserPage] = []
     @State private var forwardStack: [BrowserPage] = []
     @State private var navigating = false
@@ -24,18 +30,18 @@ struct ListensBrowserView: View {
 
     var body: some View {
         NavigationSplitView {
-            BrowserSidebar(selection: $page, sourceName: model.sourceName, listenCount: model.totalCount)
+            BrowserSidebar(selection: $selection, sourceName: model.sourceName, listenCount: model.totalCount)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 300)
         } detail: {
-            switch page {
-            case .listens, nil:
+            if page == .listens {
                 ListensPane(model: model, viewMode: viewMode, onEdit: edit)
-            case .some(let other):
-                PageRouter(page: other, session: model.coordinator.listenBrainzSession)
-                    .id(other)
+            } else {
+                PageRouter(page: page, session: model.coordinator.listenBrainzSession)
+                    .id("\(page.rawValue)-\(reloadToken)")
             }
         }
-        .navigationTitle(page?.title ?? "Listens")
+        .environment(\.pageDataCache, cache)
+        .navigationTitle(page.title)
         .navigationSubtitle(page == .listens ? Text("^[\(model.totalCount) Song](inflect: true)") : Text(""))
         .toolbar {
             ToolbarItemGroup(placement: .navigation) {
@@ -57,6 +63,11 @@ struct ListensBrowserView: View {
                 ListensFilterMenu(model: model, canSendWaiting: !engine.queue.isEmpty)
             }
             ToolbarItem(placement: .primaryAction) {
+                Button(action: reloadPage) { Label("Reload", systemImage: "arrow.clockwise") }
+                    .keyboardShortcut("r")
+                    .help("Reload this page from \(model.sourceName)")
+            }
+            ToolbarItem(placement: .primaryAction) {
                 Button(action: showAddListen) { Label("Add Listen", systemImage: "plus") }
                     .help("Add a listen by hand")
                     .disabled(model.coordinator.activeServices.isEmpty)
@@ -71,8 +82,12 @@ struct ListensBrowserView: View {
             Text(message)
         }
         .task { await model.reload() }
+        .onChange(of: selection) { newValue in
+            followSelection(newValue)
+        }
         .onChange(of: page) { [page] newValue in
             recordNavigation(from: page, to: newValue)
+            if selection != newValue { selection = newValue }
         }
         .frame(minWidth: 760, minHeight: 400)
     }
@@ -86,24 +101,43 @@ struct ListensBrowserView: View {
         addingListen = true
     }
 
+    /// Shows the newly selected page, or puts the selection back if the sidebar cleared it.
+    private func followSelection(_ newValue: BrowserPage?) {
+        if let newValue {
+            if newValue != page { page = newValue }
+        } else {
+            selection = page
+        }
+    }
+
+    /// Fetches the current page again, ignoring anything cached.
+    private func reloadPage() {
+        if page == .listens {
+            Task { await model.reload() }
+        } else {
+            cache.removeAll()
+            reloadToken += 1
+        }
+    }
+
     /// Back/forward history over sidebar pages, like a browser.
-    private func recordNavigation(from old: BrowserPage?, to new: BrowserPage?) {
+    private func recordNavigation(from old: BrowserPage, to new: BrowserPage) {
         guard !navigating else { navigating = false; return }
-        guard let old, old != new else { return }
+        guard old != new else { return }
         backStack.append(old)
         forwardStack.removeAll()
     }
 
     private func goBack() {
-        guard let current = page, let target = backStack.popLast() else { return }
-        forwardStack.append(current)
+        guard let target = backStack.popLast() else { return }
+        forwardStack.append(page)
         navigating = true
         page = target
     }
 
     private func goForward() {
-        guard let current = page, let target = forwardStack.popLast() else { return }
-        backStack.append(current)
+        guard let target = forwardStack.popLast() else { return }
+        backStack.append(page)
         navigating = true
         page = target
     }

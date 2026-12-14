@@ -101,6 +101,8 @@
 		AA0000000000000000000243 /* UserRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000242 /* UserRow.swift */; };
 		AA0000000000000000000245 /* YearInMusicPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000244 /* YearInMusicPage.swift */; };
 		AA0000000000000000000247 /* YearInMusicReport.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000246 /* YearInMusicReport.swift */; };
+		AA0000000000000000000301 /* PageDataCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000300 /* PageDataCache.swift */; };
+		AA0000000000000000000303 /* EnvironmentValues+PageDataCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000302 /* EnvironmentValues+PageDataCache.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -198,6 +200,8 @@
 		AA0000000000000000000242 /* UserRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserRow.swift; sourceTree = "<group>"; };
 		AA0000000000000000000244 /* YearInMusicPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInMusicPage.swift; sourceTree = "<group>"; };
 		AA0000000000000000000246 /* YearInMusicReport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YearInMusicReport.swift; sourceTree = "<group>"; };
+		AA0000000000000000000300 /* PageDataCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PageDataCache.swift"; sourceTree = "<group>"; };
+		AA0000000000000000000302 /* EnvironmentValues+PageDataCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "EnvironmentValues+PageDataCache.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -344,6 +348,8 @@
 		AA0000000000000000000248 /* Pages */ = {
 			isa = PBXGroup;
 			children = (
+				AA0000000000000000000302 /* EnvironmentValues+PageDataCache.swift */,
+				AA0000000000000000000300 /* PageDataCache.swift */,
 				AA0000000000000000000200 /* AsyncContent.swift */,
 				AA0000000000000000000202 /* ConnectListenBrainzPrompt.swift */,
 				AA0000000000000000000204 /* CoverArtCollagePage.swift */,
@@ -516,6 +522,8 @@
 				AA0000000000000000000075 /* ArtworkProvider.swift in Sources */,
 				AA0000000000000000000077 /* EditScrobbleView.swift in Sources */,
 				AA0000000000000000000079 /* MenuView.swift in Sources */,
+				AA0000000000000000000303 /* EnvironmentValues+PageDataCache.swift in Sources */,
+				AA0000000000000000000301 /* PageDataCache.swift in Sources */,
 				AA0000000000000000000247 /* YearInMusicReport.swift in Sources */,
 				AA0000000000000000000245 /* YearInMusicPage.swift in Sources */,
 				AA0000000000000000000243 /* UserRow.swift in Sources */,

@@ -8,7 +8,7 @@ struct UserListPage: View {
 
     var body: some View {
         AsyncContent(
-            id: followers,
+            key: followers ? "followers" : "following",
             emptyMessage: followers ? "Nobody follows you yet." : "You don't follow anyone yet."
         ) {
             followers

@@ -8,7 +8,7 @@ struct PlaylistDetailView: View {
     let summary: Playlist
 
     var body: some View {
-        AsyncContent(id: summary.mbid, emptyMessage: "This playlist has no tracks.") {
+        AsyncContent(key: "playlist.\(summary.mbid)", emptyMessage: "This playlist has no tracks.") {
             try await session.client.playlist(mbid: summary.mbid)?.track
         } content: { tracks in
             List {

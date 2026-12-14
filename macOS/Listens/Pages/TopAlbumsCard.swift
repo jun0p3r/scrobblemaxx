@@ -7,7 +7,7 @@ struct TopAlbumsCard: View {
 
     var body: some View {
         StatsCard(title: "Top Albums") {
-            AsyncContent(id: range, emptyMessage: "No album stats yet.") {
+            AsyncContent(key: "stats.albums.\(range.rawValue)", emptyMessage: "No album stats yet.") {
                 try await session.client.topReleaseGroups(username: session.username, range: range, count: 10)
             } content: { albums in
                 VStack(alignment: .leading, spacing: 8) {

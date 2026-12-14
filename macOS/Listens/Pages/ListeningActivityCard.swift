@@ -9,7 +9,7 @@ struct ListeningActivityCard: View {
 
     var body: some View {
         StatsCard(title: "Listening Activity") {
-            AsyncContent(id: range, emptyMessage: "No activity calculated for \(range.title.lowercased()) yet.") {
+            AsyncContent(key: "stats.activity.\(range.rawValue)", emptyMessage: "No activity calculated for \(range.title.lowercased()) yet.") {
                 try await session.client.listeningActivity(username: session.username, range: range)
             } content: { activity in
                 Chart(activity) { period in

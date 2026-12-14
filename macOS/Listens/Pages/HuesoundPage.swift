@@ -15,7 +15,7 @@ struct HuesoundPage: View {
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
-            AsyncContent(id: hex, emptyMessage: "No covers close to that color.") {
+            AsyncContent(key: "huesound.\(hex)", emptyMessage: "No covers close to that color.") {
                 // Wait for the color to settle so dragging in the picker doesn't fire a request per step.
                 try await Task.sleep(for: .milliseconds(400))
                 return try await session.client.releases(matchingColor: hex)

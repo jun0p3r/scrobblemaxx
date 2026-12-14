@@ -19,7 +19,7 @@ struct TastePage: View {
                 .fixedSize()
             }
             AsyncContent(
-                id: [score.rawValue, refresh],
+                key: "taste.\(score.rawValue).\(refresh)",
                 emptyMessage: score == .love
                     ? "Love tracks from the Listens page and they'll show up here."
                     : "Tracks you hate will show up here."

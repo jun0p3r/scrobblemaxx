@@ -19,7 +19,7 @@ struct LinkListensPage: View {
                 Button("Link on ListenBrainz…", action: openLinkPage)
                     .disabled(Self.linkURL == nil || !session.client.isOfficialServer)
             }
-            AsyncContent(id: session.username, emptyMessage: "Every recent listen is matched. Nice.") {
+            AsyncContent(key: "unlinked.\(session.username)", emptyMessage: "Every recent listen is matched. Nice.") {
                 try await session.client.listens(username: session.username, count: 1000)
                     .filter { !$0.isLinked }
             } content: { listens in
