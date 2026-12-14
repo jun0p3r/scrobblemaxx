@@ -39,6 +39,13 @@ public final class ScrobbleCoordinator: ObservableObject {
     public var onStateChanged: (() -> Void)?
     public var onLastfmCredentialsChanged: (() -> Void)?
 
+    /// Called on the main actor when sending runs into something the user should know about.
+    public var onProblem: ((ScrobbleProblem) -> Void)?
+    /// Temporary send failures in a row, per service. Reset by a successful send.
+    private var consecutiveFailures: [ScrobbleService: Int] = [:]
+    /// How many failed flushes in a row count as "keeps failing" (about three minutes on the Mac).
+    private static let failuresBeforeReporting = 3
+
     private var flushing = false
     private let defaults: UserDefaults
 
@@ -232,6 +239,7 @@ public final class ScrobbleCoordinator: ObservableObject {
                 lastfmStatus = ""
                 syncCombinedStatus()
                 save()
+                consecutiveFailures[.lastfm] = 0
             } catch {
                 let lfmError = error as? LastfmError
                 let keepQueued = (lfmError?.isTransient ?? true) || (lfmError?.isInvalidSession == true)
@@ -239,6 +247,8 @@ public final class ScrobbleCoordinator: ObservableObject {
                     for q in batch { completeService(.lastfm, for: q.id, outcome: .rejected) }
                     save()
                 }
+                reportFailure(.lastfm, error: error, rejectedCount: keepQueued ? 0 : batch.count,
+                              needsSignIn: lfmError?.isInvalidSession == true)
                 handleLastfmError(error)
                 if keepQueued { break }
             }
@@ -264,6 +274,7 @@ public final class ScrobbleCoordinator: ObservableObject {
                 listenBrainzStatus = ""
                 syncCombinedStatus()
                 save()
+                consecutiveFailures[.listenBrainz] = 0
             } catch {
                 let lbError = error as? ListenBrainzError
                 let keepQueued = (lbError?.isTransient ?? true) || (lbError?.isInvalidToken == true)
@@ -271,8 +282,26 @@ public final class ScrobbleCoordinator: ObservableObject {
                     for q in batch { completeService(.listenBrainz, for: q.id, outcome: .rejected) }
                     save()
                 }
+                reportFailure(.listenBrainz, error: error, rejectedCount: keepQueued ? 0 : batch.count,
+                              needsSignIn: lbError?.isInvalidToken == true)
                 handleListenBrainzError(error)
                 if keepQueued { break }
+            }
+        }
+    }
+
+    /// Turns a failed send into at most one `onProblem` report: rejections and sign-in problems
+    /// right away, temporary failures only once they've happened several times in a row.
+    private func reportFailure(_ service: ScrobbleService, error: Error, rejectedCount: Int, needsSignIn: Bool) {
+        if needsSignIn {
+            onProblem?(.needsSignIn(service: service))
+        } else if rejectedCount > 0 {
+            onProblem?(.rejected(service: service, count: rejectedCount, message: error.localizedDescription))
+        } else {
+            let failures = consecutiveFailures[service, default: 0] + 1
+            consecutiveFailures[service] = failures
+            if failures == Self.failuresBeforeReporting {
+                onProblem?(.keepsFailing(service: service, message: error.localizedDescription))
             }
         }
     }
