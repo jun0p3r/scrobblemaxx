@@ -18,30 +18,22 @@ struct ScrobblemaxxIOSApp: App {
     var body: some Scene {
         WindowGroup {
             TabView(selection: $selectedTab) {
-                ScanView(selectedTab: $selectedTab)
-                    .tabItem {
-                        Label("Scan", systemImage: "waveform.badge.magnifyingglass")
-                    }
-                    .badge(scanner.pendingPlays.count)
-                    .tag(IOSTab.scan)
+                Tab("Scan", systemImage: "waveform.badge.magnifyingglass", value: .scan) {
+                    ScanView(selectedTab: $selectedTab)
+                }
+                .badge(scanner.pendingPlays.count)
 
-                ListensView(coordinator: scanner.coordinator)
-                    .tabItem {
-                        Label("Listens", systemImage: "headphones")
-                    }
-                    .tag(IOSTab.listens)
+                Tab("Listens", systemImage: "headphones", value: .listens) {
+                    ListensView(coordinator: scanner.coordinator)
+                }
 
-                HistoryView()
-                    .tabItem {
-                        Label("History", systemImage: "clock.arrow.circlepath")
-                    }
-                    .tag(IOSTab.history)
+                Tab("History", systemImage: "clock.arrow.circlepath", value: .history) {
+                    HistoryView()
+                }
 
-                AccountsSettingsView(onShowOnboarding: { showingOnboarding = true })
-                    .tabItem {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                    .tag(IOSTab.settings)
+                Tab("Settings", systemImage: "gearshape", value: .settings) {
+                    AccountsSettingsView(onShowOnboarding: { showingOnboarding = true })
+                }
             }
             .environmentObject(scanner)
             .onAppear {

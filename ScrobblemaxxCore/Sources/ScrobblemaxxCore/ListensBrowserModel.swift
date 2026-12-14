@@ -1,165 +1,56 @@
 import Combine
 import Foundation
 
-/// One row in the Listens browser: either a listen fetched from ListenBrainz, or a local
-/// history item that the server doesn't have (yet).
-public struct ListenEntry: Identifiable, Equatable, Sendable {
-    public enum Source: Equatable, Sendable {
-        case remote
-        case local(HistoryItem.Status)
-    }
-
-    public var id: String
-    public var track: Track
-    public var timestamp: Int
-    public var source: Source
-    public var historyID: UUID?
-    public var recordingMSID: String?
-    public var feedback: ListenFeedback
-
-    public var date: Date { Date(timeIntervalSince1970: TimeInterval(timestamp)) }
-
-    /// True when at least one service accepted the listen.
-    public var isScrobbled: Bool {
-        switch source {
-        case .remote: return true
-        case .local(let status): return status == .sent || status == .resent
-        }
-    }
-
-    public var isPending: Bool { source == .local(.queued) }
-    public var isFailed: Bool { source == .local(.rejected) || source == .local(.ignored) }
-
-    // Sortable projections for table columns.
-    public var title: String { track.title }
-    public var artist: String { track.artist }
-    public var album: String { track.album ?? "" }
-
-    public init(
-        id: String,
-        track: Track,
-        timestamp: Int,
-        source: Source,
-        historyID: UUID? = nil,
-        recordingMSID: String? = nil,
-        feedback: ListenFeedback = .none
-    ) {
-        self.id = id
-        self.track = track
-        self.timestamp = timestamp
-        self.source = source
-        self.historyID = historyID
-        self.recordingMSID = recordingMSID
-        self.feedback = feedback
-    }
-}
-
-public enum ListensFilter: String, CaseIterable, Identifiable, Sendable {
-    case all, scrobbled, pending, failed, loved, hated
-
-    public var id: String { rawValue }
-
-    public var title: String {
-        switch self {
-        case .all: return "All Listens"
-        case .scrobbled: return "Scrobbled"
-        case .pending: return "Waiting to Send"
-        case .failed: return "Rejected"
-        case .loved: return "Loved"
-        case .hated: return "Hated"
-        }
-    }
-
-    public var symbol: String {
-        switch self {
-        case .all: return "music.note.list"
-        case .scrobbled: return "checkmark.circle"
-        case .pending: return "clock"
-        case .failed: return "xmark.octagon"
-        case .loved: return "heart"
-        case .hated: return "heart.slash"
-        }
-    }
-}
-
-/// Pure merge/filter logic for the Listens browser, kept separate for unit testing.
-public enum ListensQuery {
-    /// Merges server listens with local history, newest first. A local item is dropped when the
-    /// server already has a listen with the same timestamp and title.
-    public static func merge(remote: [RemoteListen], history: [HistoryItem], feedback: [String: ListenFeedback] = [:]) -> [ListenEntry] {
-        var seen = Set<String>()
-        var entries: [ListenEntry] = []
-        for listen in remote {
-            let key = dedupeKey(listen.listenedAt, listen.track.title)
-            guard seen.insert(key).inserted else { continue }
-            entries.append(ListenEntry(
-                id: "lb-\(listen.listenedAt)-\(listen.recordingMSID ?? listen.track.title)",
-                track: listen.track,
-                timestamp: listen.listenedAt,
-                source: .remote,
-                recordingMSID: listen.recordingMSID,
-                feedback: listen.recordingMSID.flatMap { feedback[$0] } ?? .none
-            ))
-        }
-        for item in history {
-            let key = dedupeKey(item.scrobble.timestamp, item.scrobble.track.title)
-            guard !seen.contains(key) else { continue }
-            seen.insert(key)
-            entries.append(ListenEntry(
-                id: item.id.uuidString,
-                track: item.scrobble.track,
-                timestamp: item.scrobble.timestamp,
-                source: .local(item.status),
-                historyID: item.id
-            ))
-        }
-        return entries.sorted { $0.timestamp > $1.timestamp }
-    }
-
-    public static func apply(_ entries: [ListenEntry], search: String, filter: ListensFilter) -> [ListenEntry] {
-        let needle = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        return entries.filter { entry in
-            switch filter {
-            case .all: break
-            case .scrobbled: guard entry.isScrobbled else { return false }
-            case .pending: guard entry.isPending else { return false }
-            case .failed: guard entry.isFailed else { return false }
-            case .loved: guard entry.feedback == .love else { return false }
-            case .hated: guard entry.feedback == .hate else { return false }
-            }
-            guard !needle.isEmpty else { return true }
-            return entry.track.title.localizedCaseInsensitiveContains(needle)
-                || entry.track.artist.localizedCaseInsensitiveContains(needle)
-                || (entry.track.album?.localizedCaseInsensitiveContains(needle) ?? false)
-        }
-    }
-
-    private static func dedupeKey(_ timestamp: Int, _ title: String) -> String {
-        "\(timestamp)|\(title.lowercased())"
-    }
-}
-
 /// Loads the user's listens from ListenBrainz page by page and merges them with local history.
 /// Without a ListenBrainz login it shows local history only.
 @MainActor
 public final class ListensBrowserModel: ObservableObject {
-    @Published public private(set) var remote: [RemoteListen] = []
-    @Published public private(set) var feedback: [String: ListenFeedback] = [:]
+    @Published public private(set) var remote: [RemoteListen] = [] {
+        didSet { rebuildEntries() }
+    }
+    @Published public private(set) var feedback: [String: ListenFeedback] = [:] {
+        didSet { rebuildEntries() }
+    }
     @Published public private(set) var serverCount: Int?
     @Published public private(set) var isLoading = false
     @Published public private(set) var reachedEnd = false
+    /// Why the last reload failed; shown in place of the list when there is nothing to show.
     @Published public private(set) var errorMessage: String?
+    /// A failure from something the user did (love/hate, loading more). Shown as an alert.
+    @Published public var alertMessage: String?
+
+    /// Server listens merged with local history, newest first. Rebuilt only when an input changes.
+    @Published public private(set) var entries: [ListenEntry] = [] {
+        didSet { rebuildVisible() }
+    }
+    /// `entries` after search, filter, and sort. This is what the lists display.
+    @Published public private(set) var visibleEntries: [ListenEntry] = []
+
+    @Published public var searchText = "" {
+        didSet { rebuildVisible() }
+    }
+    @Published public var filter: ListensFilter = .all {
+        didSet { rebuildVisible() }
+    }
+    @Published public var sortOrder = [KeyPathComparator(\ListenEntry.timestamp, order: .reverse)] {
+        didSet { rebuildVisible() }
+    }
 
     public let coordinator: ScrobbleCoordinator
-    private var forward: AnyCancellable?
+    private var subscriptions = Set<AnyCancellable>()
     private var isSample = false
     private static let pageSize = 100
 
     public init(coordinator: ScrobbleCoordinator) {
         self.coordinator = coordinator
-        forward = coordinator.objectWillChange.sink { [weak self] _ in
-            self?.objectWillChange.send()
-        }
+        // Views read account state (e.g. whether any service is connected) through the coordinator.
+        coordinator.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &subscriptions)
+        // `$history` publishes the incoming value before the property changes, so merge that value.
+        coordinator.$history
+            .sink { [weak self] history in self?.rebuildEntries(history: history) }
+            .store(in: &subscriptions)
     }
 
     public var isRemoteAvailable: Bool {
@@ -172,15 +63,14 @@ public final class ListensBrowserModel: ObservableObject {
         return client.isOfficialServer ? "ListenBrainz.org" : (client.baseURL.host ?? "ListenBrainz")
     }
 
-    public var entries: [ListenEntry] {
-        ListensQuery.merge(remote: remote, history: coordinator.history, feedback: feedback)
+    public var isFiltered: Bool {
+        !searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || filter != .all
     }
 
     /// Server count plus local listens the server hasn't received.
     public var totalCount: Int {
-        let all = entries
-        guard let serverCount else { return all.count }
-        return serverCount + all.filter { $0.source != .remote }.count
+        guard let serverCount else { return entries.count }
+        return serverCount + entries.count { $0.source != .remote }
     }
 
     public func reload() async {
@@ -206,6 +96,7 @@ public final class ListensBrowserModel: ObservableObject {
             await loadFeedback(for: listens, client: client, username: username)
         } catch {
             errorMessage = error.localizedDescription
+            if !remote.isEmpty { alertMessage = error.localizedDescription }
         }
     }
 
@@ -223,7 +114,7 @@ public final class ListensBrowserModel: ObservableObject {
             reachedEnd = listens.count < Self.pageSize
             await loadFeedback(for: listens, client: client, username: username)
         } catch {
-            errorMessage = error.localizedDescription
+            alertMessage = error.localizedDescription
         }
     }
 
@@ -237,7 +128,7 @@ public final class ListensBrowserModel: ObservableObject {
             try await client.submitFeedback(next, recordingMSID: msid)
         } catch {
             feedback[msid] = previous
-            errorMessage = error.localizedDescription
+            alertMessage = error.localizedDescription
         }
     }
 
@@ -276,7 +167,7 @@ public final class ListensBrowserModel: ObservableObject {
             ("Saltwater Radio", "Chlorine", "Kid Satellite", 172),
             ("Last Call Lanterns", "Mile Marker 9", "Desert Postcards", 243),
         ]
-        let start = Int(Date().timeIntervalSince1970) - 86_400
+        let start = Int(Date.now.timeIntervalSince1970) - 86_400
         return rows.enumerated().map { index, row in
             RemoteListen(
                 listenedAt: start - index * 240,
@@ -284,6 +175,14 @@ public final class ListensBrowserModel: ObservableObject {
                 recordingMSID: "sample-\(index)"
             )
         }
+    }
+
+    private func rebuildEntries(history: [HistoryItem]? = nil) {
+        entries = ListensQuery.merge(remote: remote, history: history ?? coordinator.history, feedback: feedback)
+    }
+
+    private func rebuildVisible() {
+        visibleEntries = ListensQuery.apply(entries, search: searchText, filter: filter).sorted(using: sortOrder)
     }
 
     private func loadFeedback(for listens: [RemoteListen], client: ListenBrainzClient, username: String) async {

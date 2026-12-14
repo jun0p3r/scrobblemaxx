@@ -33,6 +33,39 @@
 		AA0000000000000000000081 /* ScrobbleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000080 /* ScrobbleEngine.swift */; };
 		AA0000000000000000000083 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000082 /* SettingsView.swift */; };
 		AA0000000000000000000085 /* TrackProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000084 /* TrackProgressBar.swift */; };
+		AA0000000000000000000101 /* AddListenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000100 /* AddListenView.swift */; };
+		AA0000000000000000000103 /* ArtworkThumb.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000102 /* ArtworkThumb.swift */; };
+		AA0000000000000000000105 /* BrowserPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000104 /* BrowserPage.swift */; };
+		AA0000000000000000000107 /* BrowserSidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000106 /* BrowserSidebar.swift */; };
+		AA0000000000000000000109 /* EmptyListensView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000108 /* EmptyListensView.swift */; };
+		AA000000000000000000010B /* FatListenRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010A /* FatListenRow.swift */; };
+		AA000000000000000000010D /* FeedbackButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010C /* FeedbackButton.swift */; };
+		AA000000000000000000010F /* ListenActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000010E /* ListenActions.swift */; };
+		AA0000000000000000000111 /* ListenDateFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000110 /* ListenDateFormat.swift */; };
+		AA0000000000000000000113 /* ListensBrowserPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000112 /* ListensBrowserPreviews.swift */; };
+		AA0000000000000000000115 /* ListensFatList.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000114 /* ListensFatList.swift */; };
+		AA0000000000000000000117 /* ListensFilterMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000116 /* ListensFilterMenu.swift */; };
+		AA0000000000000000000119 /* ListensPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000118 /* ListensPane.swift */; };
+		AA000000000000000000011B /* ListensTable.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011A /* ListensTable.swift */; };
+		AA000000000000000000011D /* ListensViewMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011C /* ListensViewMode.swift */; };
+		AA000000000000000000011F /* ListensWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000011E /* ListensWindow.swift */; };
+		AA0000000000000000000121 /* PlaceholderPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000120 /* PlaceholderPane.swift */; };
+		AA0000000000000000000123 /* ScrobbledMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000122 /* ScrobbledMark.swift */; };
+		AA0000000000000000000125 /* SidebarCountedLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000124 /* SidebarCountedLabel.swift */; };
+		AA0000000000000000000127 /* AddListenSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000126 /* AddListenSheet.swift */; };
+		AA0000000000000000000129 /* ArtworkListenRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000128 /* ArtworkListenRow.swift */; };
+		AA000000000000000000012B /* CompactListenRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000012A /* CompactListenRow.swift */; };
+		AA000000000000000000012D /* LibraryArtwork.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000012C /* LibraryArtwork.swift */; };
+		AA000000000000000000012F /* LibraryArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000012E /* LibraryArtworkCache.swift */; };
+		AA0000000000000000000131 /* ListenRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000130 /* ListenRow.swift */; };
+		AA0000000000000000000133 /* ListensContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000132 /* ListensContent.swift */; };
+		AA0000000000000000000135 /* ListensLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000134 /* ListensLayout.swift */; };
+		AA0000000000000000000137 /* ListensOptionsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000136 /* ListensOptionsMenu.swift */; };
+		AA0000000000000000000139 /* ListensPreviews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000138 /* ListensPreviews.swift */; };
+		AA000000000000000000013B /* StatusGlyph.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000013A /* StatusGlyph.swift */; };
+		AA000000000000000000013D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000013C /* AppDelegate.swift */; };
+		AA000000000000000000013F /* MenuBarLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000013E /* MenuBarLabel.swift */; };
+		AA0000000000000000000141 /* FooterCircleButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000140 /* FooterCircleButton.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -62,6 +95,39 @@
 		AA0000000000000000000080 /* ScrobbleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbleEngine.swift; sourceTree = "<group>"; };
 		AA0000000000000000000082 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000084 /* TrackProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackProgressBar.swift; sourceTree = "<group>"; };
+		AA0000000000000000000100 /* AddListenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddListenView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000102 /* ArtworkThumb.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkThumb.swift; sourceTree = "<group>"; };
+		AA0000000000000000000104 /* BrowserPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserPage.swift; sourceTree = "<group>"; };
+		AA0000000000000000000106 /* BrowserSidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserSidebar.swift; sourceTree = "<group>"; };
+		AA0000000000000000000108 /* EmptyListensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyListensView.swift; sourceTree = "<group>"; };
+		AA000000000000000000010A /* FatListenRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatListenRow.swift; sourceTree = "<group>"; };
+		AA000000000000000000010C /* FeedbackButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedbackButton.swift; sourceTree = "<group>"; };
+		AA000000000000000000010E /* ListenActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenActions.swift; sourceTree = "<group>"; };
+		AA0000000000000000000110 /* ListenDateFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenDateFormat.swift; sourceTree = "<group>"; };
+		AA0000000000000000000112 /* ListensBrowserPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensBrowserPreviews.swift; sourceTree = "<group>"; };
+		AA0000000000000000000114 /* ListensFatList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensFatList.swift; sourceTree = "<group>"; };
+		AA0000000000000000000116 /* ListensFilterMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensFilterMenu.swift; sourceTree = "<group>"; };
+		AA0000000000000000000118 /* ListensPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensPane.swift; sourceTree = "<group>"; };
+		AA000000000000000000011A /* ListensTable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensTable.swift; sourceTree = "<group>"; };
+		AA000000000000000000011C /* ListensViewMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensViewMode.swift; sourceTree = "<group>"; };
+		AA000000000000000000011E /* ListensWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensWindow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000120 /* PlaceholderPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderPane.swift; sourceTree = "<group>"; };
+		AA0000000000000000000122 /* ScrobbledMark.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScrobbledMark.swift; sourceTree = "<group>"; };
+		AA0000000000000000000124 /* SidebarCountedLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidebarCountedLabel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000126 /* AddListenSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddListenSheet.swift; sourceTree = "<group>"; };
+		AA0000000000000000000128 /* ArtworkListenRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkListenRow.swift; sourceTree = "<group>"; };
+		AA000000000000000000012A /* CompactListenRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactListenRow.swift; sourceTree = "<group>"; };
+		AA000000000000000000012C /* LibraryArtwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryArtwork.swift; sourceTree = "<group>"; };
+		AA000000000000000000012E /* LibraryArtworkCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryArtworkCache.swift; sourceTree = "<group>"; };
+		AA0000000000000000000130 /* ListenRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenRow.swift; sourceTree = "<group>"; };
+		AA0000000000000000000132 /* ListensContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensContent.swift; sourceTree = "<group>"; };
+		AA0000000000000000000134 /* ListensLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensLayout.swift; sourceTree = "<group>"; };
+		AA0000000000000000000136 /* ListensOptionsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensOptionsMenu.swift; sourceTree = "<group>"; };
+		AA0000000000000000000138 /* ListensPreviews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensPreviews.swift; sourceTree = "<group>"; };
+		AA000000000000000000013A /* StatusGlyph.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusGlyph.swift; sourceTree = "<group>"; };
+		AA000000000000000000013C /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		AA000000000000000000013E /* MenuBarLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarLabel.swift; sourceTree = "<group>"; };
+		AA0000000000000000000140 /* FooterCircleButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FooterCircleButton.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -111,7 +177,7 @@
 				AA0000000000000000000064 /* AccountsSettingsView.swift */,
 				AA0000000000000000000066 /* EditScrobbleSheet.swift */,
 				AA0000000000000000000068 /* HistoryView.swift */,
-				AA00000000000000000000F2 /* ListensView.swift */,
+				AA0000000000000000000143 /* Listens */,
 				AA000000000000000000006A /* IOSLibraryScanner.swift */,
 				AA000000000000000000006C /* OnboardingSheet.swift */,
 				AA000000000000000000006E /* ScanView.swift */,
@@ -128,7 +194,10 @@
 				AA0000000000000000000074 /* ArtworkProvider.swift */,
 				AA0000000000000000000076 /* EditScrobbleView.swift */,
 				AA0000000000000000000078 /* MenuView.swift */,
-				AA00000000000000000000F0 /* ListensBrowserView.swift */,
+				AA0000000000000000000142 /* Listens */,
+				AA000000000000000000013C /* AppDelegate.swift */,
+				AA000000000000000000013E /* MenuBarLabel.swift */,
+				AA0000000000000000000140 /* FooterCircleButton.swift */,
 				AA000000000000000000007A /* MusicBridge.swift */,
 				AA000000000000000000007C /* MusicObserver.swift */,
 				AA000000000000000000007E /* OnboardingView.swift */,
@@ -154,6 +223,52 @@
 				AA0000000000000000000086 /* grant-music-access.sh */,
 			);
 			path = scripts;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000142 /* Listens */ = {
+			isa = PBXGroup;
+			children = (
+				AA00000000000000000000F0 /* ListensBrowserView.swift */,
+				AA0000000000000000000100 /* AddListenView.swift */,
+				AA0000000000000000000102 /* ArtworkThumb.swift */,
+				AA0000000000000000000104 /* BrowserPage.swift */,
+				AA0000000000000000000106 /* BrowserSidebar.swift */,
+				AA0000000000000000000108 /* EmptyListensView.swift */,
+				AA000000000000000000010A /* FatListenRow.swift */,
+				AA000000000000000000010C /* FeedbackButton.swift */,
+				AA000000000000000000010E /* ListenActions.swift */,
+				AA0000000000000000000110 /* ListenDateFormat.swift */,
+				AA0000000000000000000112 /* ListensBrowserPreviews.swift */,
+				AA0000000000000000000114 /* ListensFatList.swift */,
+				AA0000000000000000000116 /* ListensFilterMenu.swift */,
+				AA0000000000000000000118 /* ListensPane.swift */,
+				AA000000000000000000011A /* ListensTable.swift */,
+				AA000000000000000000011C /* ListensViewMode.swift */,
+				AA000000000000000000011E /* ListensWindow.swift */,
+				AA0000000000000000000120 /* PlaceholderPane.swift */,
+				AA0000000000000000000122 /* ScrobbledMark.swift */,
+				AA0000000000000000000124 /* SidebarCountedLabel.swift */,
+			);
+			path = Listens;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000000143 /* Listens */ = {
+			isa = PBXGroup;
+			children = (
+				AA00000000000000000000F2 /* ListensView.swift */,
+				AA0000000000000000000126 /* AddListenSheet.swift */,
+				AA0000000000000000000128 /* ArtworkListenRow.swift */,
+				AA000000000000000000012A /* CompactListenRow.swift */,
+				AA000000000000000000012C /* LibraryArtwork.swift */,
+				AA000000000000000000012E /* LibraryArtworkCache.swift */,
+				AA0000000000000000000130 /* ListenRow.swift */,
+				AA0000000000000000000132 /* ListensContent.swift */,
+				AA0000000000000000000134 /* ListensLayout.swift */,
+				AA0000000000000000000136 /* ListensOptionsMenu.swift */,
+				AA0000000000000000000138 /* ListensPreviews.swift */,
+				AA000000000000000000013A /* StatusGlyph.swift */,
+			);
+			path = Listens;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -261,6 +376,17 @@
 				AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */,
 				AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */,
 				AA0000000000000000000069 /* HistoryView.swift in Sources */,
+				AA000000000000000000013B /* StatusGlyph.swift in Sources */,
+				AA0000000000000000000139 /* ListensPreviews.swift in Sources */,
+				AA0000000000000000000137 /* ListensOptionsMenu.swift in Sources */,
+				AA0000000000000000000135 /* ListensLayout.swift in Sources */,
+				AA0000000000000000000133 /* ListensContent.swift in Sources */,
+				AA0000000000000000000131 /* ListenRow.swift in Sources */,
+				AA000000000000000000012F /* LibraryArtworkCache.swift in Sources */,
+				AA000000000000000000012D /* LibraryArtwork.swift in Sources */,
+				AA000000000000000000012B /* CompactListenRow.swift in Sources */,
+				AA0000000000000000000129 /* ArtworkListenRow.swift in Sources */,
+				AA0000000000000000000127 /* AddListenSheet.swift in Sources */,
 				AA00000000000000000000F3 /* ListensView.swift in Sources */,
 				AA000000000000000000006B /* IOSLibraryScanner.swift in Sources */,
 				AA000000000000000000006D /* OnboardingSheet.swift in Sources */,
@@ -277,6 +403,28 @@
 				AA0000000000000000000075 /* ArtworkProvider.swift in Sources */,
 				AA0000000000000000000077 /* EditScrobbleView.swift in Sources */,
 				AA0000000000000000000079 /* MenuView.swift in Sources */,
+				AA0000000000000000000141 /* FooterCircleButton.swift in Sources */,
+				AA000000000000000000013F /* MenuBarLabel.swift in Sources */,
+				AA000000000000000000013D /* AppDelegate.swift in Sources */,
+				AA0000000000000000000125 /* SidebarCountedLabel.swift in Sources */,
+				AA0000000000000000000123 /* ScrobbledMark.swift in Sources */,
+				AA0000000000000000000121 /* PlaceholderPane.swift in Sources */,
+				AA000000000000000000011F /* ListensWindow.swift in Sources */,
+				AA000000000000000000011D /* ListensViewMode.swift in Sources */,
+				AA000000000000000000011B /* ListensTable.swift in Sources */,
+				AA0000000000000000000119 /* ListensPane.swift in Sources */,
+				AA0000000000000000000117 /* ListensFilterMenu.swift in Sources */,
+				AA0000000000000000000115 /* ListensFatList.swift in Sources */,
+				AA0000000000000000000113 /* ListensBrowserPreviews.swift in Sources */,
+				AA0000000000000000000111 /* ListenDateFormat.swift in Sources */,
+				AA000000000000000000010F /* ListenActions.swift in Sources */,
+				AA000000000000000000010D /* FeedbackButton.swift in Sources */,
+				AA000000000000000000010B /* FatListenRow.swift in Sources */,
+				AA0000000000000000000109 /* EmptyListensView.swift in Sources */,
+				AA0000000000000000000107 /* BrowserSidebar.swift in Sources */,
+				AA0000000000000000000105 /* BrowserPage.swift in Sources */,
+				AA0000000000000000000103 /* ArtworkThumb.swift in Sources */,
+				AA0000000000000000000101 /* AddListenView.swift in Sources */,
 				AA00000000000000000000F1 /* ListensBrowserView.swift in Sources */,
 				AA000000000000000000007B /* MusicBridge.swift in Sources */,
 				AA000000000000000000007D /* MusicObserver.swift in Sources */,

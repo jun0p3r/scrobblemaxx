@@ -14,6 +14,7 @@ enum AppearanceKey {
 /// progress in the middle, and floating account + options controls at the bottom.
 struct MenuView: View {
     @EnvironmentObject var engine: ScrobbleEngine
+    @Environment(\.openWindow) private var openWindow
     @Environment(\.colorScheme) private var systemColorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -270,6 +271,7 @@ struct MenuView: View {
                 loginButton
             }
             Spacer()
+            browserButton
             optionsTriggerButton
         }
         .padding(.horizontal, 4)
@@ -310,30 +312,31 @@ struct MenuView: View {
         }
     }
 
-    @ViewBuilder
     private var optionsTriggerButton: some View {
-        let label = Image(systemName: "chevron.up")
-            .font(.system(size: 13, weight: .semibold))
-            .rotationEffect(.degrees(showingCard ? 180 : 0))
-            .frame(width: 30, height: 30)
-            .contentShape(Circle())
+        FooterCircleButton(
+            title: showingCard ? "Hide Options" : "Show Options",
+            symbol: "chevron.up",
+            help: "Edit, recent scrobbles, and settings",
+            glassID: "options-trigger",
+            namespace: glassNamespace,
+            action: toggleCard
+        )
+        .rotationEffect(.degrees(showingCard ? 180 : 0))
+    }
 
-        if #available(macOS 26, *) {
-            Button(action: toggleCard) {
-                label
-            }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .glassEffectID("options-trigger", in: glassNamespace)
-            .help("Edit, recent scrobbles, and settings")
-            .accessibilityLabel(showingCard ? "Hide options" : "Show options")
-        } else {
-            LegacyCircleButton(action: toggleCard) {
-                label
-            }
-            .help("Edit, recent scrobbles, and settings")
-            .accessibilityLabel(showingCard ? "Hide options" : "Show options")
-        }
+    private var browserButton: some View {
+        FooterCircleButton(
+            title: "Browse Listens",
+            symbol: "music.note.list",
+            help: "Browse Listens",
+            glassID: "browser-trigger",
+            namespace: glassNamespace,
+            action: openBrowser
+        )
+    }
+
+    private func openBrowser() {
+        ListensWindow.open(openWindow)
     }
 
     private var avatar: some View {
@@ -428,7 +431,7 @@ private struct LegacyCardSurface: ViewModifier {
     }
 }
 
-private struct LegacyCircleButton<Label: View>: View {
+struct LegacyCircleButton<Label: View>: View {
     let action: () -> Void
     @ViewBuilder let label: Label
     @State private var hovering = false

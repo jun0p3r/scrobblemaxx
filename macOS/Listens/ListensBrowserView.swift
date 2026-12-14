@@ -1,0 +1,109 @@
+import ScrobblemaxxCore
+import SwiftUI
+
+/// The Listens browser window: a sidebar of ListenBrainz destinations and a Listens pane that
+/// switches between a sortable table ("list") and large artwork rows ("fat").
+struct ListensBrowserView: View {
+    @EnvironmentObject var engine: ScrobbleEngine
+    @StateObject private var model: ListensBrowserModel
+
+    @AppStorage("listensViewMode") private var viewMode: ListensViewMode = .list
+    @State private var page: BrowserPage? = .listens
+    @State private var backStack: [BrowserPage] = []
+    @State private var forwardStack: [BrowserPage] = []
+    @State private var navigating = false
+    @State private var addingListen = false
+
+    init(coordinator: ScrobbleCoordinator) {
+        _model = StateObject(wrappedValue: ListensBrowserModel(coordinator: coordinator))
+    }
+
+    init(model: ListensBrowserModel) {
+        _model = StateObject(wrappedValue: model)
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            BrowserSidebar(selection: $page, sourceName: model.sourceName, listenCount: model.totalCount)
+                .navigationSplitViewColumnWidth(min: 180, ideal: 220, max: 300)
+        } detail: {
+            switch page {
+            case .listens, nil:
+                ListensPane(model: model, viewMode: viewMode, onEdit: edit)
+            case .some(let other):
+                PlaceholderPane(page: other, profileURL: engine.listenBrainzProfileURL)
+            }
+        }
+        .navigationTitle(page?.title ?? "Listens")
+        .navigationSubtitle(page == .listens ? Text("^[\(model.totalCount) Song](inflect: true)") : Text(""))
+        .toolbar {
+            ToolbarItemGroup(placement: .navigation) {
+                Button(action: goBack) { Label("Back", systemImage: "chevron.left") }
+                    .disabled(backStack.isEmpty)
+                Button(action: goForward) { Label("Forward", systemImage: "chevron.right") }
+                    .disabled(forwardStack.isEmpty)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Picker("View", selection: $viewMode) {
+                    Label("List", systemImage: "list.bullet").tag(ListensViewMode.list)
+                    Label("Artwork", systemImage: "rectangle.grid.1x2").tag(ListensViewMode.fat)
+                }
+                .pickerStyle(.segmented)
+                .help("Show listens as a list or with artwork")
+                .disabled(page != .listens)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                ListensFilterMenu(model: model, canSendWaiting: !engine.queue.isEmpty)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: showAddListen) { Label("Add Listen", systemImage: "plus") }
+                    .help("Add a listen by hand")
+                    .disabled(model.coordinator.activeServices.isEmpty)
+            }
+        }
+        .searchable(text: $model.searchText, placement: .toolbar)
+        .sheet(isPresented: $addingListen) {
+            AddListenView(onAdd: model.addListen)
+        }
+        .alert("Couldn't Update \(model.sourceName)", item: $model.alertMessage) { _ in
+        } message: { message in
+            Text(message)
+        }
+        .task { await model.reload() }
+        .onChange(of: page) { [page] newValue in
+            recordNavigation(from: page, to: newValue)
+        }
+        .frame(minWidth: 760, minHeight: 400)
+    }
+
+    private func edit(_ entry: ListenEntry) {
+        guard let id = entry.historyID else { return }
+        AuxWindow.showEdit(.history(id), engine: engine)
+    }
+
+    private func showAddListen() {
+        addingListen = true
+    }
+
+    /// Back/forward history over sidebar pages, like a browser.
+    private func recordNavigation(from old: BrowserPage?, to new: BrowserPage?) {
+        guard !navigating else { navigating = false; return }
+        guard let old, old != new else { return }
+        backStack.append(old)
+        forwardStack.removeAll()
+    }
+
+    private func goBack() {
+        guard let current = page, let target = backStack.popLast() else { return }
+        forwardStack.append(current)
+        navigating = true
+        page = target
+    }
+
+    private func goForward() {
+        guard let current = page, let target = forwardStack.popLast() else { return }
+        backStack.append(current)
+        navigating = true
+        page = target
+    }
+}

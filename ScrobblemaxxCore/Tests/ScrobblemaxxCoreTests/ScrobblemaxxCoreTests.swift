@@ -262,4 +262,11 @@ struct ListensQueryTests {
         #expect(ListensQuery.apply(entries, search: "tidewater", filter: .all).map(\.title) == ["Glass Harbor"])
         #expect(ListensQuery.apply(entries, search: "mesa", filter: .scrobbled).isEmpty)
     }
+
+    @Test("Search ignores accents and case")
+    func searchIgnoresDiacritics() {
+        let beyonce = Track(artist: "Beyoncé", title: "Halo", duration: 261)
+        let entries = ListensQuery.merge(remote: [RemoteListen(listenedAt: 1, track: beyonce)], history: [])
+        #expect(ListensQuery.apply(entries, search: "beyonce", filter: .all).count == 1)
+    }
 }
