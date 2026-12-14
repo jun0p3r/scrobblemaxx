@@ -17,7 +17,7 @@ struct ScanView: View {
             List {
                 if let track = scanner.nowPlayingTrack {
                     Section("Now Playing") {
-                        NowPlayingBanner(track: track, artwork: scanner.nowPlayingArtwork)
+                        NowPlayingBanner(track: track, artwork: scanner.nowPlayingArtwork, coordinator: coordinator)
                     }
                 }
 
@@ -300,6 +300,8 @@ struct ScanView: View {
 private struct NowPlayingBanner: View {
     let track: Track
     let artwork: UIImage?
+    @ObservedObject var coordinator: ScrobbleCoordinator
+    @State private var loveError: String?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -335,11 +337,31 @@ private struct NowPlayingBanner: View {
                 }
             }
             Spacer()
-            Image(systemName: "waveform")
-                .foregroundStyle(Color.accentColor)
-                .accessibilityLabel("Currently playing")
+            if coordinator.credentials.isLoggedIn {
+                let loved = coordinator.isLoved(track)
+                Button(loved ? "Remove Love" : "Love", systemImage: loved ? "heart.fill" : "heart") {
+                    toggleLove(loved: loved)
+                }
+                .labelStyle(.iconOnly)
+                .font(.title3)
+                .foregroundStyle(loved ? Color.pink : Color.secondary)
+                .buttonStyle(.borderless)
+                .frame(minWidth: 44, minHeight: 44)
+                .sensoryFeedback(.success, trigger: loved)
+            } else {
+                Image(systemName: "waveform")
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityLabel("Currently playing")
+            }
         }
         .padding(.vertical, 2)
+        .errorAlert("Couldn't Love Track", message: $loveError)
+    }
+
+    private func toggleLove(loved: Bool) {
+        Task {
+            loveError = await coordinator.setLoved(!loved, track: track)
+        }
     }
 }
 

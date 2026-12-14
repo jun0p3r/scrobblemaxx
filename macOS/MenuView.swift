@@ -25,6 +25,7 @@ struct MenuView: View {
     @AppStorage(AppearanceKey.blurRadius) private var blurRadius = 6.0
 
     @State private var showingCard = false
+    @State private var loveError: String?
     @Namespace private var glassNamespace
 
     static let size: CGFloat = 340
@@ -208,6 +209,9 @@ struct MenuView: View {
             if !engine.status.isEmpty {
                 Text(engine.status).lineLimit(2)
             }
+            if let loveError {
+                Label(loveError, systemImage: "heart.slash").lineLimit(2)
+            }
         }
         .font(.caption)
         .foregroundStyle(.secondary)
@@ -271,6 +275,9 @@ struct MenuView: View {
                 loginButton
             }
             Spacer()
+            if let track = engine.currentTrack, engine.credentials.isLoggedIn {
+                loveButton(for: track)
+            }
             browserButton
             optionsTriggerButton
         }
@@ -333,6 +340,28 @@ struct MenuView: View {
             namespace: glassNamespace,
             action: openBrowser
         )
+    }
+
+    private func loveButton(for track: Track) -> some View {
+        let loved = engine.coordinator.isLoved(track)
+        return FooterCircleButton(
+            title: loved ? "Remove Love" : "Love",
+            symbol: loved ? "heart.fill" : "heart",
+            help: loved ? "Remove love from “\(track.title)”" : "Love “\(track.title)”",
+            glassID: "love-trigger",
+            namespace: glassNamespace
+        ) {
+            toggleLove(track, loved: loved)
+        }
+    }
+
+    private func toggleLove(_ track: Track, loved: Bool) {
+        loveError = nil
+        Task {
+            if let problem = await engine.coordinator.setLoved(!loved, track: track) {
+                loveError = problem
+            }
+        }
     }
 
     private func openBrowser() {
