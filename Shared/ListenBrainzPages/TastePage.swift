@@ -32,10 +32,7 @@ struct TastePage: View {
                 .pageListStyle()
             }
         }
-        .alert("Couldn't Update Feedback", item: $actionError) { _ in
-        } message: { message in
-            Text(message)
-        }
+        .errorAlert("Couldn't Update Feedback", message: $actionError)
     }
 
     private func remove(_ item: RecordingFeedback) {

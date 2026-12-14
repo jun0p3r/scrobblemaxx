@@ -41,10 +41,7 @@ struct ListensView: View {
                 .sheet(item: $editingItem) { item in
                     EditScrobbleSheet(mode: .historyItem(item))
                 }
-                .alert("Couldn't Update \(model.sourceName)", item: $model.alertMessage) { _ in
-                } message: { message in
-                    Text(message)
-                }
+                .errorAlert("Couldn't Update \(model.sourceName)", message: $model.alertMessage)
         }
         .task { await model.reload() }
     }

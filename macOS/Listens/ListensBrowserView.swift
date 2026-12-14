@@ -80,10 +80,7 @@ struct ListensBrowserView: View {
         .sheet(isPresented: $addingListen) {
             AddListenView(onAdd: model.addListen)
         }
-        .alert("Couldn't Update \(model.sourceName)", item: $model.alertMessage) { _ in
-        } message: { message in
-            Text(message)
-        }
+        .errorAlert("Couldn't Update \(model.sourceName)", message: $model.alertMessage)
         .task { await model.reload() }
         .onChange(of: selection) { newValue in
             followSelection(newValue)
