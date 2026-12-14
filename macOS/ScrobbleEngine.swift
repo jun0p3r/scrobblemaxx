@@ -2,6 +2,21 @@ import AppKit
 import Foundation
 import ScrobblemaxxCore
 
+// MARK: - PlaybackClock
+
+/// Current playback position, published separately from `ScrobbleEngine` (see `clock`).
+@MainActor
+final class PlaybackClock: ObservableObject {
+    @Published private(set) var position: TimeInterval = 0
+
+    /// Publishes only real changes, so a paused track doesn't trigger redraws every tick.
+    func update(_ newValue: TimeInterval) {
+        if newValue != position { position = newValue }
+    }
+}
+
+// MARK: - ScrobbleEngine
+
 /// macOS live playback engine: observes Apple Music via `MusicObserver` + `MusicBridge`,
 /// tracks elapsed playback against the user's scrobble threshold, loads album artwork/avatars,
 /// and delegates auth, queueing, history, corrections, and network delivery to `ScrobbleCoordinator`.
@@ -25,7 +40,10 @@ final class ScrobbleEngine: ObservableObject {
     // Playback state
     @Published private(set) var currentTrack: Track?
     @Published private(set) var playerState: PlayerState = .stopped
-    @Published private(set) var position: TimeInterval = 0
+    /// Playback position lives in its own object so the twice-a-second update only redraws
+    /// the progress bar instead of every view (and the menu-bar scene) observing the engine.
+    let clock = PlaybackClock()
+    var position: TimeInterval { clock.position }
     @Published private(set) var artwork: NSImage? {
         didSet { artworkLuminance = artwork.map(ArtworkProvider.luminance(of:)) ?? 0 }
     }
@@ -162,7 +180,7 @@ final class ScrobbleEngine: ObservableObject {
             currentOverride = nil
             currentHistoryID = nil
             positionAnchor = (alreadyPlayed, Date())
-            position = alreadyPlayed
+            clock.update(alreadyPlayed)
             artwork = nil
             trackStartTimestamp = Int(Date().timeIntervalSince1970 - alreadyPlayed)
         }
@@ -218,10 +236,10 @@ final class ScrobbleEngine: ObservableObject {
     }
 
     private func updatePosition() {
-        guard let anchor = positionAnchor else { position = 0; return }
+        guard let anchor = positionAnchor else { clock.update(0); return }
         let drift = playerState == .playing ? Date().timeIntervalSince(anchor.at) : 0
         let duration = currentTrack?.duration ?? 0
-        position = duration > 0 ? min(anchor.value + drift, duration) : anchor.value + drift
+        clock.update(duration > 0 ? min(anchor.value + drift, duration) : anchor.value + drift)
     }
 
     func threshold(for track: Track) -> TimeInterval? {

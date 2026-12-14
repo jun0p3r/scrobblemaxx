@@ -1,6 +1,7 @@
 import AppKit
 import CryptoKit
 import Foundation
+import ImageIO
 import ScrobblemaxxCore
 
 /// Finds album art (Music.app → Last.fm → iTunes Search) and caches it in memory and on disk.
@@ -8,7 +9,14 @@ import ScrobblemaxxCore
 final class ArtworkProvider {
     static let shared = ArtworkProvider()
 
-    private var memory: [String: NSImage] = [:]
+    /// Bounded so browsing many tracks doesn't keep every cover alive.
+    private let memory: NSCache<NSString, NSImage> = {
+        let cache = NSCache<NSString, NSImage>()
+        cache.countLimit = 12
+        return cache
+    }()
+    /// Covers are decoded no larger than the 340 pt panel at 2× — the source art is often 1200 px+.
+    private static let maxPixelSize = 680
     private var misses: Set<String> = []
     private var lastfmAlbumArtUnavailable = false
 
@@ -36,12 +44,26 @@ final class ArtworkProvider {
     /// Synchronous lookup — memory, then disk. Used by list rows.
     func cached(for track: Track) -> NSImage? {
         let key = Self.key(for: track)
-        if let img = memory[key] { return img }
-        if let data = try? Data(contentsOf: fileURL(key)), let img = NSImage(data: data) {
-            memory[key] = img
+        if let img = memory.object(forKey: key as NSString) { return img }
+        if let data = try? Data(contentsOf: fileURL(key)), let img = Self.displayImage(from: data) {
+            memory.setObject(img, forKey: key as NSString)
             return img
         }
         return nil
+    }
+
+    /// Decodes image data straight to a downsampled bitmap, so neither the full-size
+    /// decode nor the original compressed bytes stay in memory or get uploaded to the GPU.
+    private static func displayImage(from data: Data) -> NSImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
+        return NSImage(cgImage: cgImage, size: NSSize(width: cgImage.width, height: cgImage.height))
     }
 
     func fetch(for track: Track, musicData: Data?, client: LastfmClient?) async -> NSImage? {
@@ -72,8 +94,8 @@ final class ArtworkProvider {
     }
 
     private func store(_ data: Data, key: String) -> NSImage? {
-        guard let img = NSImage(data: data) else { return nil }
-        memory[key] = img
+        guard let img = Self.displayImage(from: data) else { return nil }
+        memory.setObject(img, forKey: key as NSString)
         try? data.write(to: fileURL(key), options: .atomic)
         return img
     }
