@@ -204,10 +204,13 @@ struct MenuView: View {
         VStack(alignment: .leading, spacing: 3) {
             if !engine.queue.isEmpty {
                 HStack(spacing: 6) {
-                    QueueStatusLabel(count: engine.queue.count, isOnline: engine.coordinator.isOnline)
+                    QueueStatusLabel(count: engine.queue.count,
+                                     isOnline: engine.coordinator.isOnline,
+                                     isSending: engine.coordinator.isSending,
+                                     lastAttempt: engine.coordinator.lastSendAttempt)
                     Button("Send Now", action: sendQueueNow)
                         .buttonStyle(.link)
-                        .disabled(!engine.coordinator.isOnline)
+                        .disabled(!engine.coordinator.isOnline || engine.coordinator.isSending)
                         .help("Try sending waiting scrobbles now")
                 }
             }

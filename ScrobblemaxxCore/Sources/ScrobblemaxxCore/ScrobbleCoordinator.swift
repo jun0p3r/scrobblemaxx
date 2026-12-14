@@ -43,6 +43,11 @@ public final class ScrobbleCoordinator: ObservableObject {
     /// "Offline" while this is false, and the queue is sent as soon as it turns true again.
     @Published public private(set) var isOnline = true
 
+    /// Whether waiting scrobbles are being sent right now.
+    @Published public private(set) var isSending = false
+    /// When the app last tried to send waiting scrobbles, whatever the outcome.
+    @Published public private(set) var lastSendAttempt: Date?
+
     private var flushing = false
     private let defaults: UserDefaults
     private var networkMonitor: NetworkMonitor?
@@ -215,7 +220,12 @@ public final class ScrobbleCoordinator: ObservableObject {
     public func flushQueue() async {
         guard !flushing, !queue.isEmpty, !activeServices.isEmpty else { return }
         flushing = true
-        defer { flushing = false }
+        isSending = true
+        defer {
+            flushing = false
+            isSending = false
+            lastSendAttempt = .now
+        }
 
         var assignedAny = false
         for i in queue.indices {
