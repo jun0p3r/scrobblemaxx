@@ -4,6 +4,7 @@ import SwiftUI
 
 @main
 struct ScrobblemaxxApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var engine: ScrobbleEngine
 
     init() {
@@ -27,9 +28,18 @@ struct ScrobblemaxxApp: App {
             MenuView()
                 .environmentObject(engine)
         } label: {
-            Image(nsImage: MenuBarIcon.image(scrobbling: engine.playerState == .playing && engine.enabled))
+            MenuBarLabel(scrobbling: engine.playerState == .playing && engine.enabled)
         }
         .menuBarExtraStyle(.window)
+
+        Window("Listens", id: ListensWindow.id) {
+            ListensBrowserView(coordinator: engine.coordinator)
+                .environmentObject(engine)
+                // A Dock icon only while the browser is open; the app stays menu-bar-only otherwise.
+                .onAppear { ListensWindow.setDockIconVisible(true) }
+                .onDisappear { ListensWindow.setDockIconVisible(false) }
+        }
+        .defaultSize(width: 900, height: 560)
     }
 }
 

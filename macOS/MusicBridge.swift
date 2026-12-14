@@ -10,6 +10,8 @@ let log = Logger(subsystem: "com.fr.LastfmScrobbler", category: "music")
 /// (playback position, artwork). Never launches Music: every script is guarded by a running check.
 final class MusicBridge: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.fr.LastfmScrobbler.MusicBridge")
+    /// Compiled scripts reused across polls; accessed only on `queue`.
+    private var compiledScripts: [String: NSAppleScript] = [:]
     /// Set when the user declined the Automation prompt (error -1743); we then stop asking.
     private(set) var denied = false
 
@@ -58,17 +60,37 @@ final class MusicBridge: @unchecked Sendable {
 
     private func run(_ command: String) -> NSAppleEventDescriptor? {
         guard Self.isMusicRunning, !denied else { return nil }
-        let source = """
-        if application "Music" is running then
-            tell application "Music" to \(command)
-        end if
-        """
+        let script: NSAppleScript
+        if let cached = compiledScripts[command] {
+            script = cached
+        } else {
+            let source = """
+            if application "Music" is running then
+                tell application "Music" to \(command)
+            end if
+            """
+            guard let created = NSAppleScript(source: source) else { return nil }
+            var compileError: NSDictionary?
+            guard created.compileAndReturnError(&compileError) else {
+                if let compileError {
+                    let code = compileError[NSAppleScript.errorNumber] as? Int ?? 0
+                    log.error("AppleScript \(command, privacy: .public) compile failed: \(code) \(compileError[NSAppleScript.errorMessage] as? String ?? "", privacy: .public)")
+                }
+                return nil
+            }
+            compiledScripts[command] = created
+            script = created
+        }
         var error: NSDictionary?
-        let result = NSAppleScript(source: source)?.executeAndReturnError(&error)
+        let result = script.executeAndReturnError(&error)
         if let error {
             let code = error[NSAppleScript.errorNumber] as? Int ?? 0
             log.error("AppleScript \(command, privacy: .public) failed: \(code) \(error[NSAppleScript.errorMessage] as? String ?? "", privacy: .public)")
-            if code == -1743 { denied = true }
+            if code == -1743 {
+                denied = true
+            } else {
+                compiledScripts.removeValue(forKey: command)
+            }
             return nil
         }
         return result

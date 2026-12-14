@@ -213,3 +213,71 @@ struct BootArgsTests {
         ))
     }
 }
+
+@Suite("ListensQuery")
+struct ListensQueryTests {
+    private let glass = Track(artist: "The Paper Cranes", title: "Glass Harbor", album: "Tidewater Lights", duration: 192)
+    private let orbit = Track(artist: "Mesa Radio", title: "Low Orbit", album: "Satellite Summer", duration: 178)
+
+    @Test("Parses a ListenBrainz listen payload")
+    func parsesRemoteListen() {
+        let json: [String: Any] = [
+            "listened_at": 1_765_000_000,
+            "recording_msid": "abc",
+            "track_metadata": [
+                "artist_name": "A Perfect Circle",
+                "track_name": "3 Libras",
+                "release_name": "Mer de Noms",
+                "additional_info": ["duration_ms": 219_000],
+            ],
+        ]
+        let listen = RemoteListen(json: json)
+        #expect(listen?.track.title == "3 Libras")
+        #expect(listen?.track.album == "Mer de Noms")
+        #expect(listen?.track.duration == 219)
+        #expect(listen?.recordingMSID == "abc")
+    }
+
+    @Test("Merges server and local listens newest first, dropping local duplicates")
+    func mergeDedupes() {
+        let remote = [RemoteListen(listenedAt: 200, track: glass, recordingMSID: "m1")]
+        let history = [
+            HistoryItem(original: glass, scrobble: Scrobble(track: glass, timestamp: 200), status: .sent),
+            HistoryItem(original: orbit, scrobble: Scrobble(track: orbit, timestamp: 300), status: .queued),
+        ]
+        let merged = ListensQuery.merge(remote: remote, history: history, feedback: ["m1": .love])
+        #expect(merged.map(\.title) == ["Low Orbit", "Glass Harbor"])
+        #expect(merged[0].isPending)
+        #expect(merged[1].source == .remote)
+        #expect(merged[1].feedback == .love)
+    }
+
+    @Test("Keeps repeated server listens and gives each its own id")
+    func mergeKeepsServerRepeats() {
+        let remote = [
+            RemoteListen(listenedAt: 200, track: glass, recordingMSID: "m1"),
+            RemoteListen(listenedAt: 200, track: glass, recordingMSID: "m1"),
+        ]
+        let merged = ListensQuery.merge(remote: remote, history: [])
+        #expect(merged.count == 2)
+        #expect(Set(merged.map(\.id)).count == 2)
+    }
+
+    @Test("Filters by status and searches title, artist, and album")
+    func filterAndSearch() {
+        let entries = ListensQuery.merge(
+            remote: [RemoteListen(listenedAt: 100, track: glass)],
+            history: [HistoryItem(original: orbit, scrobble: Scrobble(track: orbit, timestamp: 50), status: .rejected)]
+        )
+        #expect(ListensQuery.apply(entries, search: "", filter: .failed).map(\.title) == ["Low Orbit"])
+        #expect(ListensQuery.apply(entries, search: "tidewater", filter: .all).map(\.title) == ["Glass Harbor"])
+        #expect(ListensQuery.apply(entries, search: "mesa", filter: .scrobbled).isEmpty)
+    }
+
+    @Test("Search ignores accents and case")
+    func searchIgnoresDiacritics() {
+        let beyonce = Track(artist: "Beyoncé", title: "Halo", duration: 261)
+        let entries = ListensQuery.merge(remote: [RemoteListen(listenedAt: 1, track: beyonce)], history: [])
+        #expect(ListensQuery.apply(entries, search: "beyonce", filter: .all).count == 1)
+    }
+}

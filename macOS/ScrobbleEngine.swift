@@ -211,11 +211,19 @@ final class ScrobbleEngine: ObservableObject {
     }
 
     private func loadArtwork(for track: Track) {
-        if let img = ArtworkProvider.shared.cached(for: track) { artwork = img; return }
+        if let img = ArtworkProvider.shared.memoryCached(for: track, size: .panel) {
+            artwork = img
+            return
+        }
+        let targetKey = ArtworkProvider.key(for: track)
         Task {
+            if let disk = await ArtworkProvider.shared.cached(for: track, size: .panel) {
+                if currentTrack.map(ArtworkProvider.key(for:)) == targetKey { artwork = disk }
+                return
+            }
             let data = await bridge.currentArtworkData()
-            let img = await ArtworkProvider.shared.fetch(for: track, musicData: data, client: client)
-            if currentTrack.map(ArtworkProvider.key(for:)) == ArtworkProvider.key(for: track) { artwork = img }
+            let img = await ArtworkProvider.shared.fetch(for: track, musicData: data, client: client, size: .panel)
+            if currentTrack.map(ArtworkProvider.key(for:)) == targetKey { artwork = img }
         }
     }
 

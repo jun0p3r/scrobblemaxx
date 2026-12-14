@@ -4,7 +4,7 @@ import ScrobblemaxxCore
 import SwiftUI
 
 enum IOSTab: Hashable {
-    case scan, history, settings
+    case scan, listens, browse, history, settings
 }
 
 @main
@@ -18,24 +18,26 @@ struct ScrobblemaxxIOSApp: App {
     var body: some Scene {
         WindowGroup {
             TabView(selection: $selectedTab) {
-                ScanView(selectedTab: $selectedTab)
-                    .tabItem {
-                        Label("Scan", systemImage: "waveform.badge.magnifyingglass")
-                    }
-                    .badge(scanner.pendingPlays.count)
-                    .tag(IOSTab.scan)
+                Tab("Scan", systemImage: "waveform.badge.magnifyingglass", value: .scan) {
+                    ScanView(selectedTab: $selectedTab)
+                }
+                .badge(scanner.pendingPlays.count)
 
-                HistoryView()
-                    .tabItem {
-                        Label("History", systemImage: "clock.arrow.circlepath")
-                    }
-                    .tag(IOSTab.history)
+                Tab("Listens", systemImage: "headphones", value: .listens) {
+                    ListensView(coordinator: scanner.coordinator)
+                }
 
-                AccountsSettingsView(onShowOnboarding: { showingOnboarding = true })
-                    .tabItem {
-                        Label("Settings", systemImage: "gearshape")
-                    }
-                    .tag(IOSTab.settings)
+                Tab("Browse", systemImage: "square.grid.2x2", value: .browse) {
+                    BrowseView(coordinator: scanner.coordinator, openSettings: showSettings)
+                }
+
+                Tab("History", systemImage: "clock.arrow.circlepath", value: .history) {
+                    HistoryView()
+                }
+
+                Tab("Settings", systemImage: "gearshape", value: .settings) {
+                    AccountsSettingsView(onShowOnboarding: { showingOnboarding = true })
+                }
             }
             .environmentObject(scanner)
             .onAppear {
@@ -68,6 +70,10 @@ struct ScrobblemaxxIOSApp: App {
                 scheduleBackgroundScan()
             }
         }
+    }
+
+    private func showSettings() {
+        selectedTab = .settings
     }
 
     private func scheduleBackgroundScan() {
