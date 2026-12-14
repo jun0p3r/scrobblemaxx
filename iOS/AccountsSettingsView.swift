@@ -195,6 +195,12 @@ struct AccountsSettingsView: View {
                 confirmResetBaseline = true
             }
             .disabled(scanner.authorizationStatus != .authorized || scanner.isScanning)
+            NavigationLink("Don't Scrobble") {
+                Form {
+                    SkipRulesSection(coordinator: coordinator)
+                }
+                .navigationTitle("Don't Scrobble")
+            }
             Button("Open Setup Assistant…", action: onShowOnboarding)
         } header: {
             Text("Play-Count Scanning")
