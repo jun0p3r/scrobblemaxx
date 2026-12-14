@@ -5,7 +5,7 @@
 <h1 align="center">Scrobblemaxx</h1>
 
 <p align="center">
-  A native <b>macOS &amp; iOS</b> app that scrobbles your Apple Music listening to <b>ListenBrainz</b> (including self-hosted servers like Maloja or Koito) and/or <b>Last.fm</b>.
+  A native <b>macOS &amp; iOS</b> app that scrobbles your Apple Music listening to <b>ListenBrainz</b> (including self-hosted servers like Maloja or Koito) and/or <b>Last.fm</b>, and lets you browse your listens, stats, playlists, and more from ListenBrainz.
 </p>
 
 <p align="center">
@@ -20,6 +20,18 @@
 - **macOS (menu-bar app):** Real-time Apple Music tracking with blurred album art, interactive progress bar, Liquid Glass controls, offline queue, OOBE setup assistant, and track metadata editing.
 - **iOS (iPhone & iPad app):** Compares Apple Music library play counts against a saved baseline (the same reliable approach Last.fm’s iOS app uses) — with a review-before-scrobbling list by default, an optional **Auto-scrobble on scan** toggle, background refresh (`BGAppRefreshTask`), live Now Playing while open, and tag editing.
 - **Dual-service scrobbling:** Connect ListenBrainz, a self-hosted ListenBrainz-compatible server (e.g. Maloja), Last.fm, or both at the same time.
+- **Listens browser:** See everything you've scrobbled, search it, and love, hate, or add listens by hand. On the Mac it's a window with a sidebar (open it from the menu-bar panel, or click Scrobblemaxx in the Dock or Finder); on iOS it's the **Listens** and **Browse** tabs.
+
+## Browsing ListenBrainz
+With a ListenBrainz account connected, the browser shows your data straight from ListenBrainz:
+
+| Section | Pages |
+| --- | --- |
+| **My Dashboard** | **Listens** (table or artwork view, filters, sorting, search, love/hate) · **Stats** (listening-activity chart and top artists, tracks, and albums for any range from this week to all time) · **Taste** (loved and hated tracks) · **Playlists** and **Created for You** (with track lists) |
+| **Feed** | **Activity** (listens, loves, follows, and recommendations from you and the people you follow) · **Following** · **Followers** |
+| **Explore** | **Fresh Releases** · **Year in Music** · **Huesound** (find album covers by color) · **Link Listens** (recent listens not yet matched to MusicBrainz) · **Similar Users** · **Music Neighborhood** (artists similar to your favorites) · **Cover Art Collage** (3×3 to 5×5 grid of your top albums) |
+
+Pages keep what they've loaded for ten minutes; press **Reload** (⌘R on the Mac, or pull to refresh on iOS) for fresh data. ListenBrainz recalculates stats about once a day. These pages use ListenBrainz.org's own APIs, so self-hosted servers such as Maloja may not support them.
 
 ## Screenshots
 
@@ -62,9 +74,9 @@ swift test --package-path ScrobblemaxxCore
 | --- | --- |
 | `Scrobblemaxx.xcodeproj` | Xcode project with the `Scrobblemaxx macOS` and `Scrobblemaxx iOS` schemes |
 | `ScrobblemaxxCore/` | Swift package shared by both apps (API clients, persistence, play-count diffing) and its unit tests |
-| `macOS/` | Menu-bar app sources and `Info.plist` |
-| `iOS/` | iPhone & iPad app sources and `Info.plist` |
-| `Shared/` | App icon (`AppIcon.icon`) and asset catalog used by both apps |
+| `macOS/` | Menu-bar app sources, the Listens browser window (`Listens/`), and `Info.plist` |
+| `iOS/` | iPhone & iPad app sources, the Listens and Browse tabs (`Listens/`, `Browse/`), and `Info.plist` |
+| `Shared/` | App icon (`AppIcon.icon`), asset catalog, and the ListenBrainz browser pages (`ListenBrainzPages/`) used by both apps |
 | `scripts/` | Build, packaging, and Hackintosh helper scripts |
 | `docs/` | README screenshots and branding renders |
 
@@ -83,5 +95,6 @@ On first launch (macOS or iOS), the **Setup Assistant** walks you through:
 ## Tips
 - **Using both Mac and iPhone:** Because iCloud Music Library syncs play counts across devices, keep **Auto-scrobble on scan** off on iOS if you also run Scrobblemaxx on your Mac so you can uncheck Mac-scrobbled plays in the Scan tab before submitting.
 - **Short tracks:** There's no 30-second minimum — interludes and skits are scrobbled like any other track (on macOS, once they pass your scrobble point).
+- **Opening the browser quickly (macOS):** Click the browser button next to the options arrow in the menu-bar panel, choose **Browse Listens…** in the options, or click Scrobblemaxx's icon in the Dock or Finder while it's running.
 - **Fixing a scrobble:** Edit a pending track before it’s sent, or edit a sent scrobble in History to resend it with the original timestamp and save an automatic correction rule for future plays.
 - **Hackintosh users (macOS):** If the "control Music" Automation prompt never appears, run `scripts/grant-music-access.sh` once (Terminal needs Full Disk Access first).
