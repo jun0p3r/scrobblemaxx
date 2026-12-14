@@ -156,6 +156,21 @@ struct ClientAndCredentialsTests {
         #expect(ListenBrainzClient.normalizedBaseURL(from: "ftp://invalid.example.com") == nil)
     }
 
+    @Test("Listens split into days in their existing order")
+    func listenDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let track = Track(artist: "A", title: "T", duration: 1)
+        let day = 86_400
+        let entries = [3 * day + 50, 3 * day + 10, 2 * day + 5, 0].enumerated().map {
+            ListenEntry(id: "\($0.offset)", track: track, timestamp: $0.element, source: .remote)
+        }
+        let days = ListenDay.group(entries, calendar: calendar)
+        #expect(days.map(\.entries.count) == [2, 1, 1])
+        #expect(days.first?.date == Date(timeIntervalSince1970: TimeInterval(3 * day)))
+        #expect(ListenDay.group([], calendar: calendar).isEmpty)
+    }
+
     @Test("Derives web profile URL for ListenBrainz and self-hosted servers")
     func profileURLs() {
         let official = ListenBrainzClient(baseURL: ListenBrainzClient.defaultEndpoint, token: "tok")
