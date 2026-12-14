@@ -10,7 +10,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-13%2B-800040?logo=apple&logoColor=white" alt="macOS 13+">
-  <img src="https://img.shields.io/badge/iOS-16%2B-800040?logo=apple&logoColor=white" alt="iOS 16+">
+  <img src="https://img.shields.io/badge/iOS-26.6%2B-800040?logo=apple&logoColor=white" alt="iOS 26.6+">
   <img src="https://img.shields.io/badge/Swift-5.9-800040?logo=swift&logoColor=white" alt="Swift 5.9">
 </p>
 
