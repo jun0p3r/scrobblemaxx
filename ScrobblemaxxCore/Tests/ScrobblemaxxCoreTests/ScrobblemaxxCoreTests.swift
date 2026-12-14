@@ -156,6 +156,16 @@ struct ClientAndCredentialsTests {
         #expect(ListenBrainzClient.normalizedBaseURL(from: "ftp://invalid.example.com") == nil)
     }
 
+    @Test("Skip rules match their field, ignoring case and accents")
+    func skipRules() {
+        let track = Track(artist: "Café Ambience", title: "Rain Sounds", album: "Sleep", duration: 600)
+        #expect(SkipRule(field: .artist, text: "cafe").matches(track))
+        #expect(SkipRule(field: .title, text: "RAIN").matches(track))
+        #expect(!SkipRule(field: .album, text: "rain").matches(track))
+        #expect(!SkipRule(field: .artist, text: "  ").matches(track))
+        #expect(!SkipRule(field: .album, text: "x").matches(Track(artist: "a", title: "b", duration: 1)))
+    }
+
     @Test("Derives web profile URL for ListenBrainz and self-hosted servers")
     func profileURLs() {
         let official = ListenBrainzClient(baseURL: ListenBrainzClient.defaultEndpoint, token: "tok")

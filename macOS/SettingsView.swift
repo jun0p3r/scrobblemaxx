@@ -85,6 +85,8 @@ struct GeneralSettingsView: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
 
+            SkipRulesSection(coordinator: engine.coordinator)
+
             Section {
                 HStack {
                     Text("Setup Assistant")

@@ -39,12 +39,30 @@ public final class ScrobbleCoordinator: ObservableObject {
     public var onStateChanged: (() -> Void)?
     public var onLastfmCredentialsChanged: (() -> Void)?
 
+    /// Tracks matching any of these are never scrobbled or sent as Now Playing. Saved.
+    @Published public var skipRules: [SkipRule] {
+        didSet {
+            if let data = try? JSONEncoder().encode(skipRules) {
+                defaults.set(data, forKey: Self.skipRulesKey)
+            }
+        }
+    }
+
+    /// Whether a track matches one of the skip rules.
+    public func shouldSkip(_ track: Track) -> Bool {
+        skipRules.contains { $0.matches(track) }
+    }
+
+    private static let skipRulesKey = "skipRules"
     private var flushing = false
     private let defaults: UserDefaults
 
     public init(store: ScrobbleStore = .shared, defaults: UserDefaults = .standard) {
         self.store = store
         self.defaults = defaults
+
+        self.skipRules = defaults.data(forKey: Self.skipRulesKey)
+            .flatMap { try? JSONDecoder().decode([SkipRule].self, from: $0) } ?? []
 
         let loadedCreds = Keychain.load()
         self.credentials = loadedCreds
@@ -131,6 +149,7 @@ public final class ScrobbleCoordinator: ObservableObject {
     // MARK: - Enqueue, Now Playing & Queue Flushing
 
     public func sendNowPlaying(_ track: Track) {
+        guard !shouldSkip(track) else { return }
         if let client = lastfmClient, let sk = credentials.sessionKey {
             Task {
                 do {

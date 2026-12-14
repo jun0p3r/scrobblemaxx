@@ -104,12 +104,14 @@ final class IOSLibraryScanner: ObservableObject {
             return
         }
 
+        // Plays matching a skip rule are dropped here; merging the baseline below means they
+        // won't be found again.
         let detected = PlayCountDiffEngine.diff(
             previous: previous,
             current: entries,
             corrections: coordinator.corrections,
             now: now
-        )
+        ).filter { !coordinator.shouldSkip($0.scrobble.track) }
 
         // Cache thumbnails for detected tracks.
         for play in detected {
