@@ -203,7 +203,13 @@ struct MenuView: View {
     private var statusLine: some View {
         VStack(alignment: .leading, spacing: 3) {
             if !engine.queue.isEmpty {
-                Label("\(engine.queue.count) waiting to send", systemImage: "clock.arrow.circlepath")
+                HStack(spacing: 6) {
+                    QueueStatusLabel(count: engine.queue.count, isOnline: engine.coordinator.isOnline)
+                    Button("Send Now", action: sendQueueNow)
+                        .buttonStyle(.link)
+                        .disabled(!engine.coordinator.isOnline)
+                        .help("Try sending waiting scrobbles now")
+                }
             }
             if !engine.status.isEmpty {
                 Text(engine.status).lineLimit(2)
@@ -211,6 +217,10 @@ struct MenuView: View {
         }
         .font(.caption)
         .foregroundStyle(.secondary)
+    }
+
+    private func sendQueueNow() {
+        Task { await engine.coordinator.flushQueue() }
     }
 
     // MARK: Floating controls & options card

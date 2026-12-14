@@ -17,19 +17,7 @@ struct HistoryView: View {
                     List {
                         if !coordinator.queue.isEmpty {
                             Section {
-                                HStack {
-                                    Label(
-                                        "\(coordinator.queue.count) waiting to send",
-                                        systemImage: "clock.arrow.circlepath"
-                                    )
-                                    .foregroundStyle(.secondary)
-                                    Spacer()
-                                    Button("Retry") {
-                                        Task { await coordinator.flushQueue() }
-                                    }
-                                    .buttonStyle(.bordered)
-                                    .controlSize(.small)
-                                }
+                                QueueStatusRow(coordinator: coordinator)
                             }
                         }
 
