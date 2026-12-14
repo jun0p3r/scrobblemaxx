@@ -36,6 +36,9 @@ struct OnboardingView: View {
     private static let windowHeight: CGFloat = 490
     private static let automationSettingsURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
     private static let lastfmAPIAccountURL = URL(string: "https://www.last.fm/api/account/create")
+    private static let grantMusicAccessScriptURL = URL(string: "https://github.com/jun0p3r/scrobblemaxx/blob/main/scripts/grant-music-access.sh")
+    /// Boot args can't change while the app runs, so read them once.
+    private static let automationPromptsSuppressed = MusicBridge.automationPromptsSuppressed
 
     enum Step: Int, CaseIterable {
         case welcome, accounts, musicAccess, ready
@@ -524,6 +527,31 @@ struct OnboardingView: View {
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
+            }
+
+        case .denied where Self.automationPromptsSuppressed:
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 10) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
+                    Text("macOS can’t show the permission prompt on this Mac")
+                        .font(.headline)
+                }
+                Text("This Mac’s boot settings (common on OpenCore/Hackintosh setups) stop macOS from asking for Automation access, so Scrobblemaxx can’t appear under Privacy & Security → Automation. Run the grant-music-access script to allow it, then click Check Again.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Spacer()
+                    Button("Check Again") { requestMusicAccess(ask: false) }
+                        .disabled(checkingMusic)
+                    Button("Show Instructions…") {
+                        if let url = Self.grantMusicAccessScriptURL {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
             }
 
         case .denied:

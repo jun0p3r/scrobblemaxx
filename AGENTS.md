@@ -50,6 +50,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 | `LastfmClient.swift` | Signed Last.fm 2.0 API client (MD5 `api_sig`, browser token/session auth, `track.updateNowPlaying`, batched `track.scrobble` up to 50 tracks, Error 33 Pro detection). |
 | `ScrobbleStore.swift` | Shared atomic JSON persistence (`queue.json`, `history.json`, `corrections.json`, `playcount_snapshot.json`) under `Application Support/LastfmScrobbler/`, plus correction key helpers. |
 | `PlayCountDiffEngine.swift` | Pure, unit-tested play-count comparison engine for iOS: baseline creation, delta detection (with anomaly capping; no minimum track length), backward timestamp spacing for repeat plays, correction application, and baseline merging. |
+| `BootArgs.swift` | Pure parser for `kern.bootargs`: detects OpenCore/Hackintosh AMFI flags (`amfi_get_out_of_my_way`, `amfi` bit `0x80`) that make macOS deny Automation without prompting. |
 | `ScrobbleCoordinator.swift` | Shared `@MainActor ObservableObject` managing auth, dual-service submission, offline queueing, history, saved corrections, and onboarding state. |
 
 ### macOS Menu-Bar App (`macOS/`)
@@ -84,7 +85,7 @@ Guidance for coding agents working on **Scrobblemaxx**, a native **macOS + iOS**
 
 | File | Responsibility |
 | --- | --- |
-| `ScrobblemaxxCoreTests.swift` | Swift Testing (`@Test`, `#expect`) suite covering `PlayCountDiffEngine`, `ListenBrainzClient` URL normalization/profile URLs, and backward-compatible `Credentials` decoding. |
+| `ScrobblemaxxCoreTests.swift` | Swift Testing (`@Test`, `#expect`) suite covering `PlayCountDiffEngine`, `ListenBrainzClient` URL normalization/profile URLs, backward-compatible `Credentials` decoding, and `BootArgs` parsing. |
 
 ## Critical Invariants & Constraints
 

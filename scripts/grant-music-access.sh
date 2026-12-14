@@ -40,4 +40,9 @@ fi
 killall tccd 2>/dev/null || true
 
 echo "Done: Scrobblemaxx may now control Music."
-echo "Restart the app:  pkill -x Scrobblemaxx; open \"$(cd "$(dirname "$0")/.." && pwd)/build/Scrobblemaxx.app\""
+if [ -d "/Applications/Scrobblemaxx.app" ]; then
+    APP_PATH="/Applications/Scrobblemaxx.app"
+else
+    APP_PATH="$(cd "$(dirname "$0")/.." && pwd)/build/Scrobblemaxx.app"
+fi
+echo "Restart the app:  pkill -x Scrobblemaxx; open \"$APP_PATH\""
