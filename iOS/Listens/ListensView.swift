@@ -29,6 +29,10 @@ struct ListensView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         ListensOptionsMenu(layout: $layout, filter: $model.filter)
                     }
+                    ToolbarItem(placement: .topBarTrailing) {
+                        ExportListensButton(entries: model.visibleEntries)
+                            .labelStyle(.iconOnly)
+                    }
                     ToolbarItem(placement: .primaryAction) {
                         Button("Add Listen", systemImage: "plus", action: showAddListen)
                             .disabled(model.coordinator.activeServices.isEmpty)
