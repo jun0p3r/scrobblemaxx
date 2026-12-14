@@ -151,7 +151,7 @@ public struct ListenBrainzClient: Sendable {
         return url
     }
 
-    private func makeRequest(path: String, method: String, body: Data? = nil) throws -> URLRequest {
+    func makeRequest(path: String, method: String, body: Data? = nil) throws -> URLRequest {
         var request = URLRequest(url: try endpointURL(path))
         request.httpMethod = method
         request.setValue("Token \(token)", forHTTPHeaderField: "Authorization")
@@ -165,7 +165,7 @@ public struct ListenBrainzClient: Sendable {
         return request
     }
 
-    private func perform(_ request: URLRequest) async throws -> [String: Any] {
+    func perform(_ request: URLRequest) async throws -> [String: Any] {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else {
             throw ListenBrainzError.badResponse

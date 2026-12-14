@@ -30,6 +30,30 @@ struct ScrobblemaxxApp: App {
             Image(nsImage: MenuBarIcon.image(scrobbling: engine.playerState == .playing && engine.enabled))
         }
         .menuBarExtraStyle(.window)
+
+        Window("Listens", id: ListensWindow.id) {
+            ListensBrowserView(coordinator: engine.coordinator)
+                .environmentObject(engine)
+        }
+        .defaultSize(width: 900, height: 560)
+    }
+}
+
+enum ListensWindow {
+    static let id = "listens"
+
+    /// Opens the Listens browser from the menu-bar panel and brings it in front of other apps.
+    @MainActor
+    static func open(_ openWindow: OpenWindowAction) {
+        if NSApp.activationPolicy() == .prohibited {
+            NSApp.setActivationPolicy(.accessory)
+        }
+        openWindow(id: id)
+        if #available(macOS 14, *) {
+            NSApp.activate()
+        } else {
+            NSApp.activate(ignoringOtherApps: true)
+        }
     }
 }
 

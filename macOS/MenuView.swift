@@ -454,6 +454,7 @@ private struct LegacyCircleButton<Label: View>: View {
 
 private struct OptionsCard: View {
     @EnvironmentObject var engine: ScrobbleEngine
+    @Environment(\.openWindow) private var openWindow
     let close: () -> Void
 
     var body: some View {
@@ -464,6 +465,12 @@ private struct OptionsCard: View {
                 Label("Edit Current Track…", systemImage: "pencil")
             }
             .disabled(engine.currentTrack == nil)
+
+            MenuRow(close: close) {
+                ListensWindow.open(openWindow)
+            } label: { _ in
+                Label("Browse Listens…", systemImage: "music.note.list")
+            }
 
             Divider().padding(.vertical, 4).padding(.horizontal, 8)
 

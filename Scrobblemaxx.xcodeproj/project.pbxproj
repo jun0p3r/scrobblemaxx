@@ -16,6 +16,7 @@
 		AA0000000000000000000087 /* grant-music-access.sh in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000086 /* grant-music-access.sh */; };
 		AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000064 /* AccountsSettingsView.swift */; };
 		AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000066 /* EditScrobbleSheet.swift */; };
+		AA00000000000000000000F3 /* ListensView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F2 /* ListensView.swift */; };
 		AA0000000000000000000069 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000068 /* HistoryView.swift */; };
 		AA000000000000000000006B /* IOSLibraryScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006A /* IOSLibraryScanner.swift */; };
 		AA000000000000000000006D /* OnboardingSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000006C /* OnboardingSheet.swift */; };
@@ -24,6 +25,7 @@
 		AA0000000000000000000073 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000072 /* App.swift */; };
 		AA0000000000000000000075 /* ArtworkProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000074 /* ArtworkProvider.swift */; };
 		AA0000000000000000000077 /* EditScrobbleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000076 /* EditScrobbleView.swift */; };
+		AA00000000000000000000F1 /* ListensBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000F0 /* ListensBrowserView.swift */; };
 		AA0000000000000000000079 /* MenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000078 /* MenuView.swift */; };
 		AA000000000000000000007B /* MusicBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000007A /* MusicBridge.swift */; };
 		AA000000000000000000007D /* MusicObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000007C /* MusicObserver.swift */; };
@@ -43,6 +45,7 @@
 		AA0000000000000000000036 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000000064 /* AccountsSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountsSettingsView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000066 /* EditScrobbleSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditScrobbleSheet.swift; sourceTree = "<group>"; };
+		AA00000000000000000000F2 /* ListensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000068 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		AA000000000000000000006A /* IOSLibraryScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IOSLibraryScanner.swift; sourceTree = "<group>"; };
 		AA000000000000000000006C /* OnboardingSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSheet.swift; sourceTree = "<group>"; };
@@ -51,6 +54,7 @@
 		AA0000000000000000000072 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		AA0000000000000000000074 /* ArtworkProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkProvider.swift; sourceTree = "<group>"; };
 		AA0000000000000000000076 /* EditScrobbleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditScrobbleView.swift; sourceTree = "<group>"; };
+		AA00000000000000000000F0 /* ListensBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListensBrowserView.swift; sourceTree = "<group>"; };
 		AA0000000000000000000078 /* MenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuView.swift; sourceTree = "<group>"; };
 		AA000000000000000000007A /* MusicBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBridge.swift; sourceTree = "<group>"; };
 		AA000000000000000000007C /* MusicObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicObserver.swift; sourceTree = "<group>"; };
@@ -107,6 +111,7 @@
 				AA0000000000000000000064 /* AccountsSettingsView.swift */,
 				AA0000000000000000000066 /* EditScrobbleSheet.swift */,
 				AA0000000000000000000068 /* HistoryView.swift */,
+				AA00000000000000000000F2 /* ListensView.swift */,
 				AA000000000000000000006A /* IOSLibraryScanner.swift */,
 				AA000000000000000000006C /* OnboardingSheet.swift */,
 				AA000000000000000000006E /* ScanView.swift */,
@@ -123,6 +128,7 @@
 				AA0000000000000000000074 /* ArtworkProvider.swift */,
 				AA0000000000000000000076 /* EditScrobbleView.swift */,
 				AA0000000000000000000078 /* MenuView.swift */,
+				AA00000000000000000000F0 /* ListensBrowserView.swift */,
 				AA000000000000000000007A /* MusicBridge.swift */,
 				AA000000000000000000007C /* MusicObserver.swift */,
 				AA000000000000000000007E /* OnboardingView.swift */,
@@ -255,6 +261,7 @@
 				AA0000000000000000000065 /* AccountsSettingsView.swift in Sources */,
 				AA0000000000000000000067 /* EditScrobbleSheet.swift in Sources */,
 				AA0000000000000000000069 /* HistoryView.swift in Sources */,
+				AA00000000000000000000F3 /* ListensView.swift in Sources */,
 				AA000000000000000000006B /* IOSLibraryScanner.swift in Sources */,
 				AA000000000000000000006D /* OnboardingSheet.swift in Sources */,
 				AA000000000000000000006F /* ScanView.swift in Sources */,
@@ -270,6 +277,7 @@
 				AA0000000000000000000075 /* ArtworkProvider.swift in Sources */,
 				AA0000000000000000000077 /* EditScrobbleView.swift in Sources */,
 				AA0000000000000000000079 /* MenuView.swift in Sources */,
+				AA00000000000000000000F1 /* ListensBrowserView.swift in Sources */,
 				AA000000000000000000007B /* MusicBridge.swift in Sources */,
 				AA000000000000000000007D /* MusicObserver.swift in Sources */,
 				AA000000000000000000007F /* OnboardingView.swift in Sources */,

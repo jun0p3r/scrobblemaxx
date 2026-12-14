@@ -4,7 +4,7 @@ import ScrobblemaxxCore
 import SwiftUI
 
 enum IOSTab: Hashable {
-    case scan, history, settings
+    case scan, listens, history, settings
 }
 
 @main
@@ -24,6 +24,12 @@ struct ScrobblemaxxIOSApp: App {
                     }
                     .badge(scanner.pendingPlays.count)
                     .tag(IOSTab.scan)
+
+                ListensView(coordinator: scanner.coordinator)
+                    .tabItem {
+                        Label("Listens", systemImage: "headphones")
+                    }
+                    .tag(IOSTab.listens)
 
                 HistoryView()
                     .tabItem {
