@@ -27,6 +27,10 @@ struct ListensView: View {
                 .searchable(text: $model.searchText, prompt: "Title, artist, or album")
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
+                        JumpToDateButton(model: model)
+                            .disabled(!model.isRemoteAvailable)
+                    }
+                    ToolbarItem(placement: .topBarTrailing) {
                         ListensOptionsMenu(layout: $layout, filter: $model.filter)
                     }
                     ToolbarItem(placement: .primaryAction) {
