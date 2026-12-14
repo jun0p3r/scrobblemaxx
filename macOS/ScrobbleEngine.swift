@@ -269,7 +269,7 @@ final class ScrobbleEngine: ObservableObject {
               playedTime() >= threshold, !currentScrobbled
         else { return }
         currentScrobbled = true
-        guard enabled, let raw = originalTrack else { return }
+        guard enabled, !coordinator.isPaused, let raw = originalTrack else { return }
 
         let item = coordinator.enqueueScrobble(
             original: raw,

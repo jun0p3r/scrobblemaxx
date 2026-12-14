@@ -156,6 +156,16 @@ struct ClientAndCredentialsTests {
         #expect(ListenBrainzClient.normalizedBaseURL(from: "ftp://invalid.example.com") == nil)
     }
 
+    @Test("Pause lengths end an hour later or at the next midnight")
+    func pauseEndDates() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 14, hour: 21, minute: 30)))
+        #expect(ScrobblePause.oneHour.endDate(from: now, calendar: calendar) == now.addingTimeInterval(3600))
+        let midnight = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 15)))
+        #expect(ScrobblePause.untilTomorrow.endDate(from: now, calendar: calendar) == midnight)
+    }
+
     @Test("Derives web profile URL for ListenBrainz and self-hosted servers")
     func profileURLs() {
         let official = ListenBrainzClient(baseURL: ListenBrainzClient.defaultEndpoint, token: "tok")
