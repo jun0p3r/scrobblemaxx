@@ -87,9 +87,21 @@ final class ScrobbleEngine: ObservableObject {
     private var avatarInFlight = false
     private var lastfmAvatarUnavailable = false
 
+    private var dockBadgeCount = 0
+
+    /// Shows the number of waiting scrobbles on the Dock icon (visible while the Listens
+    /// window is open), and clears it once everything is sent.
+    private func updateDockBadge() {
+        let count = coordinator.queue.count
+        guard count != dockBadgeCount else { return }
+        dockBadgeCount = count
+        NSApp.dockTile.badgeLabel = count > 0 ? count.formatted() : nil
+    }
+
     init() {
         coordinator.onStateChanged = { [weak self] in
             self?.objectWillChange.send()
+            self?.updateDockBadge()
         }
         coordinator.onLastfmCredentialsChanged = { [weak self] in
             guard let self else { return }
@@ -119,6 +131,7 @@ final class ScrobbleEngine: ObservableObject {
                 Task { @MainActor in await self?.coordinator.flushQueue() }
             },
         ]
+        updateDockBadge()
         Task { await coordinator.flushQueue() }
         loadAvatar()
     }
